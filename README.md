@@ -150,6 +150,11 @@ npx expo start
 
 ## 🔌 API Overview
 
+Set `EXPO_PUBLIC_API_BASE_URL` to the deployed backend origin or to a development server the device can reach. Local defaults use port 5000 and the Android Emulator uses `10.0.2.2`. A trailing slash or `/api/v1` in the configured URL is normalized. Restart Metro after changing Expo environment variables.
+
+The academic summary cards and header insights use the signed-in student's API session. Run `npm test` to verify summary rendering, retry, authentication refresh, and URL handling.
+
+
 The `src/services/apiClient.js` module serves as the central hub for all network activity. It encapsulates:
 * **Token Management**: Intercepts requests to append JWT tokens securely.
 * **Retry Logic**: Automatically retries failed requests for resilience on flaky mobile networks.

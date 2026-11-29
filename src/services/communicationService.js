@@ -16,7 +16,8 @@ const buildQuery = (params) => {
 // ── Announcements ─────────────────────────────────────────────────────────────
 export const listAnnouncements = async (params = { page: 1, limit: 20 }) => {
   const res = await apiRequest(API_ENDPOINTS.ANNOUNCEMENTS.ROOT + buildQuery(params));
-  return Array.isArray(res?.data) ? res.data : [];
+  const announcements = res?.data?.data ?? res?.data;
+  return Array.isArray(announcements) ? announcements : [];
 };
 
 export const markAnnouncementRead = (id) =>

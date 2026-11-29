@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import Header from "../../components/layout/Header";
@@ -101,20 +102,22 @@ export default function GradesScreen({ navigation }) {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  React.useEffect(() => {
+  useFocusEffect(React.useCallback(() => {
+    let active = true;
     const fetchGrades = async () => {
       try {
         const { getMyGradesSummary } = require("../../services/gradeService");
         const res = await getMyGradesSummary();
-        setSummary(res);
+        if (active) setSummary(res);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchGrades();
-  }, []);
+    return () => { active = false; };
+  }, []));
 
   if (loading) {
     return (
@@ -182,7 +185,10 @@ export default function GradesScreen({ navigation }) {
 
               <TouchableOpacity
                 style={styles.goalButton}
-                onPress={() => navigation.navigate("SetGPAGoal")}
+                onPress={() => navigation.navigate("SetGPAGoal", {
+                  targetCgpa: summary.gpaGoal,
+                  studyIntensity: summary.studyIntensity,
+                })}
                 activeOpacity={0.85}
               >
                 <MaterialIcons name="emoji-events" size={14} color={COLORS.primary} />
@@ -193,6 +199,7 @@ export default function GradesScreen({ navigation }) {
         )}
 
         <AIBriefCard
+          title={aiBrief.title}
           data={aiBrief.data}
           loading={aiBrief.loading}
           error={aiBrief.error}

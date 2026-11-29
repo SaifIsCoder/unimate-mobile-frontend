@@ -397,6 +397,7 @@ export default function HomeScreen({ navigation }) {
       >
         <View style={{ paddingHorizontal: 16, marginTop: 6 }}>
           <AIBriefCard
+            title={aiBrief.title}
             data={aiBrief.data}
             loading={aiBrief.loading}
             error={aiBrief.error}
