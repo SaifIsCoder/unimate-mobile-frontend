@@ -272,6 +272,7 @@ export default function TasksScreen() {
         {activeFilter === "All" && (
           <View style={styles.briefWrap}>
             <AIBriefCard
+              title={aiBrief.title}
               data={aiBrief.data}
               loading={aiBrief.loading}
               error={aiBrief.error}
@@ -283,7 +284,7 @@ export default function TasksScreen() {
         {activeFilter === "All" && priorityTasks.length > 0 && (
           <View style={styles.prioritySection}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>AI Task Prioritization</Text>
+              <Text style={styles.sectionTitle}>High-priority assignments</Text>
             </View>
             <View style={styles.priorityGrid}>
               {priorityTasks.map((task) => (

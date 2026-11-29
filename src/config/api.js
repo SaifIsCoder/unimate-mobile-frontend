@@ -1,85 +1,80 @@
-// API Configuration
-// IMPORTANT: For physical Android device, you need to use your computer's IP address
-// Find your IP: Run 'ipconfig' in terminal and look for IPv4 Address (usually 192.168.x.x)
-// Then change EXPO_PUBLIC_API_BASE_URL in .env to: http://YOUR_IP:3000
-
 import { Platform } from "react-native";
 
-// For Android emulator: http://10.0.2.2:3000
-// For iOS simulator: http://localhost:3000
-// For physical device: http://YOUR_COMPUTER_IP:3000 (e.g., http://192.168.1.100:3000)
+// A physical device needs a reachable backend origin in EXPO_PUBLIC_API_BASE_URL.
+const configuredBase = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
+const defaultBase =
+  Platform.OS === "android" ? "http://10.0.2.2:5000" : "http://localhost:5000";
 
-// Get API URL from environment variable or use defaults
-// Set EXPO_PUBLIC_API_BASE_URL in .env file
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL ||
-  (Platform.OS === "android" ? "http://10.0.2.2:5000" : "http://localhost:5000");
-
-const API_VERSION = "v1";
+const API_BASE_URL = (configuredBase || defaultBase)
+  .replace(/\/+$/, "")
+  .replace(/(?:\/api(?:\/v1)?)+$/, "");
+const API_ROOT = `${API_BASE_URL}/api/v1`;
 
 export const API_ENDPOINTS = {
   BASE_URL: API_BASE_URL,
   AUTH: {
-    LOGIN: `${API_BASE_URL}/api/${API_VERSION}/auth/login`,
-    REFRESH: `${API_BASE_URL}/api/${API_VERSION}/auth/refresh`,
-    LOGOUT: `${API_BASE_URL}/api/${API_VERSION}/auth/logout`,
+    LOGIN: `${API_ROOT}/auth/login`,
+    REFRESH: `${API_ROOT}/auth/refresh`,
+    LOGOUT: `${API_ROOT}/auth/logout`,
   },
   USERS: {
-    ME: `${API_BASE_URL}/api/${API_VERSION}/users/me`,
+    ME: `${API_ROOT}/users/me`,
   },
   COURSES: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/courses`,
+    ROOT: `${API_ROOT}/courses`,
   },
   OFFERINGS: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/offerings`,
+    ROOT: `${API_ROOT}/offerings`,
   },
   ENROLLMENTS: {
-    MY: `${API_BASE_URL}/api/${API_VERSION}/enrollments/my`,
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/enrollments`,
+    MY: `${API_ROOT}/enrollments/my`,
+    ROOT: `${API_ROOT}/enrollments`,
   },
   SCHEDULES: {
-    MY: `${API_BASE_URL}/api/${API_VERSION}/schedules`,
-    MY_TODAY: `${API_BASE_URL}/api/${API_VERSION}/schedules/my/today`,
+    MY: `${API_ROOT}/schedules`,
+    MY_TODAY: `${API_ROOT}/schedules/my/today`,
   },
   ASSIGNMENTS: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/assignments`,
-    MY: `${API_BASE_URL}/api/${API_VERSION}/assignments/my`,
-    MY_SUBMISSIONS: `${API_BASE_URL}/api/${API_VERSION}/assignments/my/submissions`,
-    BY_ID: (id) => `${API_BASE_URL}/api/${API_VERSION}/assignments/${id}`,
-    SUBMIT: (id) => `${API_BASE_URL}/api/${API_VERSION}/assignments/${id}/submit`,
+    ROOT: `${API_ROOT}/assignments`,
+    MY: `${API_ROOT}/assignments/my`,
+    MY_SUBMISSIONS: `${API_ROOT}/assignments/my/submissions`,
+    BY_ID: (id) => `${API_ROOT}/assignments/${id}`,
+    SUBMIT: (id) => `${API_ROOT}/assignments/${id}/submit`,
   },
   EVENTS: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/events`,
-    UPCOMING: `${API_BASE_URL}/api/${API_VERSION}/events/upcoming`,
-    BY_ID: (id) => `${API_BASE_URL}/api/${API_VERSION}/events/${id}`,
+    ROOT: `${API_ROOT}/events`,
+    UPCOMING: `${API_ROOT}/events/upcoming`,
+    BY_ID: (id) => `${API_ROOT}/events/${id}`,
   },
   ANNOUNCEMENTS: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/announcements`,
-    BY_ID: (id) => `${API_BASE_URL}/api/${API_VERSION}/announcements/${id}`,
-    READ: (id) => `${API_BASE_URL}/api/${API_VERSION}/announcements/${id}/read`,
+    ROOT: `${API_ROOT}/announcements`,
+    BY_ID: (id) => `${API_ROOT}/announcements/${id}`,
+    READ: (id) => `${API_ROOT}/announcements/${id}/read`,
   },
   ATTENDANCE: {
-    MY: `${API_BASE_URL}/api/${API_VERSION}/attendance/my`,
+    MY: `${API_ROOT}/attendance/my`,
   },
   GRADES: {
-    MY: `${API_BASE_URL}/api/${API_VERSION}/grades/my`,
-    MY_SUMMARY: `${API_BASE_URL}/api/${API_VERSION}/grades/my/summary`,
-    MY_ALL_SEMESTERS: `${API_BASE_URL}/api/${API_VERSION}/grades/my/all-semesters`,
+    MY: `${API_ROOT}/grades/my`,
+    MY_SUMMARY: `${API_ROOT}/grades/my/summary`,
+    MY_ALL_SEMESTERS: `${API_ROOT}/grades/my/all-semesters`,
   },
   COMMUNITY: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/community/posts`,
-    LIKE: (id) => `${API_BASE_URL}/api/${API_VERSION}/community/posts/${id}/like`,
-    COMMENTS: (id) => `${API_BASE_URL}/api/${API_VERSION}/community/posts/${id}/comments`,
+    ROOT: `${API_ROOT}/community/posts`,
+    LIKE: (id) => `${API_ROOT}/community/posts/${id}/like`,
+    COMMENTS: (id) => `${API_ROOT}/community/posts/${id}/comments`,
   },
   NOTIFICATIONS: {
-    MY: `${API_BASE_URL}/api/${API_VERSION}/notifications/my`,
-    READ: (id) => `${API_BASE_URL}/api/${API_VERSION}/notifications/${id}/read`,
+    MY: `${API_ROOT}/notifications/my`,
+    READ: (id) => `${API_ROOT}/notifications/${id}/read`,
   },
   AI: {
-    BRIEF: (topic) => `${API_BASE_URL}/api/${API_VERSION}/ai/brief?topic=${topic}`,
+    BRIEFING: `${API_ROOT}/ai/briefing`,
+    ANNOUNCEMENTS_SUMMARY: `${API_ROOT}/ai/announcements/summary`,
+    GRADE_PROJECTION: `${API_ROOT}/ai/grades/projection`,
   },
   UPLOADS: {
-    ROOT: `${API_BASE_URL}/api/${API_VERSION}/uploads`,
+    ROOT: `${API_ROOT}/uploads`,
   }
 };
 

@@ -1,5 +1,5 @@
 // ─── AI BRIEF CARD ────────────────────────────────────────────────────────────
-// Gradient "AI insight" card. Accepts either a string or { summary, tags }.
+// Displays a summary and its source, with explicit loading and retry states.
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -45,7 +45,7 @@ const Skeleton = () => {
   }, [pulse]);
 
   return (
-    <View style={styles.skeletonWrap}>
+    <View style={styles.skeletonWrap} accessible accessibilityLabel="Loading summary" accessibilityState={{ busy: true }}>
       <Animated.View style={[styles.skeletonBar, { opacity: pulse }]} />
       <Animated.View
         style={[styles.skeletonBar, styles.skeletonBarShort, { opacity: pulse }]}
@@ -56,6 +56,7 @@ const Skeleton = () => {
 
 export const AIBriefCard = ({
   data,
+  title = 'Academic summary',
   loading = false,
   error = null,
   onRetry,
@@ -93,7 +94,7 @@ export const AIBriefCard = ({
           accessibilityRole={canCollapse ? 'button' : undefined}
           accessibilityLabel={
             canCollapse
-              ? `AI insight, ${expanded ? 'expanded' : 'collapsed'}`
+              ? `${title}, ${expanded ? 'expanded' : 'collapsed'}`
               : undefined
           }
           style={styles.headerRow}
@@ -101,7 +102,7 @@ export const AIBriefCard = ({
           <View style={styles.iconWrap}>
             <MaterialIcons name="psychology" size={14} color="#FFFFFF" />
           </View>
-          <Text style={styles.label}>AI INSIGHT · TODAY</Text>
+          <Text style={styles.label}>{title}</Text>
           {canCollapse && (
             <MaterialIcons
               name={expanded ? 'expand-less' : 'expand-more'}
@@ -116,18 +117,26 @@ export const AIBriefCard = ({
         ) : error ? (
           <View style={styles.errorRow}>
             <MaterialIcons name="error-outline" size={16} color="#FFFFFF" />
-            <Text style={styles.errorText}>Couldn't load AI insight</Text>
+            <Text style={styles.errorText}>Summary unavailable.</Text>
             {onRetry && (
-              <TouchableOpacity onPress={onRetry} activeOpacity={0.8}>
+              <TouchableOpacity onPress={onRetry} activeOpacity={0.8} accessibilityRole="button">
                 <Text style={styles.retryText}>Retry</Text>
               </TouchableOpacity>
             )}
           </View>
+        ) : !summary ? (
+          <Text style={styles.body}>No summary available yet.</Text>
         ) : (
           <>
             <Text style={styles.body} numberOfLines={showBody ? undefined : 1}>
               {summary}
             </Text>
+
+            {data?.source && (
+              <Text style={styles.source}>
+                {data.source === 'gemini' ? 'Prioritized by Gemini' : 'Based on your records'}
+              </Text>
+            )}
 
             {showBody && tags.length > 0 && (
               <View style={styles.tagsRow}>
@@ -234,6 +243,7 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 1,
   },
+  source: { marginTop: 4, color: '#FFFFFF', fontSize: 11 },
   tagsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

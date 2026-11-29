@@ -175,7 +175,7 @@ const ClassCard = ({ item, index, total }) => {
             <Text
               style={[
                 cardStyles.time,
-                (isCancelled || isRescheduled) && cardStyles.strikeText,
+                isCancelled && cardStyles.strikeText,
               ]}
             >
               {item.time}
@@ -263,14 +263,14 @@ export default function ScheduleScreen({ navigation }) {
         
         let status = "next";
         if (sch.status === "cancelled") status = "cancelled";
-        else if (sch.status === "rescheduled") status = "rescheduled";
+        else if (sch.isRescheduled || sch.status === "rescheduled") status = "rescheduled";
         else if (sch.status === "completed") status = "done";
 
         return {
           id: sch.id,
           time: `${start} - ${end}`,
-          name: sch.offering?.course?.title || "Unknown Course",
-          code: sch.offering?.course?.code || "",
+          name: sch.course_title || sch.offering?.course?.title || "Unknown Course",
+          code: sch.course_code || sch.offering?.course?.code || "",
           room: sch.room || "TBA",
           teacher: sch.offering?.teacher?.name || "TBA",
           status,
@@ -335,6 +335,7 @@ export default function ScheduleScreen({ navigation }) {
 
 
         <AIBriefCard
+          title={aiBrief.title}
           data={aiBrief.data}
           loading={aiBrief.loading}
           error={aiBrief.error}

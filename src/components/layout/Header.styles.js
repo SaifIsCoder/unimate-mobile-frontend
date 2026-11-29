@@ -168,6 +168,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
+  aiSummaryScroll: { maxHeight: 150 },
   aiBubbleText: {
     fontSize: 14,
     color: "#1e1b4b",

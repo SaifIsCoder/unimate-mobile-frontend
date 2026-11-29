@@ -7,6 +7,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "test": "node --test tests/*.test.cjs",
     "lint": "eslint \"src/**/*.{js,jsx}\" App.js",
     "lint:fix": "eslint \"src/**/*.{js,jsx}\" App.js --fix",
     "format": "prettier --write \"src/**/*.{js,jsx,json}\" App.js",
@@ -49,6 +50,7 @@
     "eslint": "^8.57.0",
     "eslint-config-expo": "~9.0.0",
     "prettier": "^3.3.3",
+    "react-test-renderer": "19.1.0",
     "typescript": "~5.9.2"
   }
 }

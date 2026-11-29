@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   Modal,
-  Dimensions,
   ScrollView,
   ActivityIndicator,
   TouchableWithoutFeedback,
@@ -12,13 +11,18 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
-import { COLORS, RADIUS, FONT } from "../../theme";
+import { COLORS } from "../../theme";
 import { Avatar } from "../ui/Avatar";
 import NotificationBell from "../common/NotificationBell";
-import { getAICopilotInsight } from "../../services/aiService";
+import { useAIBrief } from "../../hooks/useAIBrief";
 import { styles } from "./Header.styles";
 
-const { height } = Dimensions.get("window");
+const INSIGHT_SCOPES = {
+  general: "home",
+  workload: "tasks",
+  gpa: "grades",
+  attendance: "attendance",
+};
 
 export default function Header({ title, showBack = false, onBack }) {
   const navigation = useNavigation();
@@ -27,29 +31,7 @@ export default function Header({ title, showBack = false, onBack }) {
 
   const handleBack = () => (onBack ? onBack() : navigation.goBack());
 
-  // Header mounts on every screen, so the copilot only fetches once the sheet is
-  // actually opened — and again when the user switches insight chips.
-  const [currentInsight, setCurrentInsight] = useState(null);
-  const [insightLoading, setInsightLoading] = useState(false);
-
-  useEffect(() => {
-    if (!aiModalVisible) return;
-
-    let active = true;
-    setInsightLoading(true);
-
-    getAICopilotInsight(selectedChip)
-      .then((insight) => {
-        if (active) setCurrentInsight(insight);
-      })
-      .finally(() => {
-        if (active) setInsightLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [aiModalVisible, selectedChip]);
+  const insight = useAIBrief(INSIGHT_SCOPES[selectedChip], aiModalVisible);
 
   return (
     <View style={styles.header}>
@@ -119,7 +101,7 @@ export default function Header({ title, showBack = false, onBack }) {
                     </LinearGradient>
                     <View>
                       <Text style={styles.modalTitle}>Unimate AI</Text>
-                      <Text style={styles.modalSubtitle}>Smart Academic Copilot</Text>
+                      <Text style={styles.modalSubtitle}>Academic summaries</Text>
                     </View>
                   </View>
                   <TouchableOpacity
@@ -144,20 +126,28 @@ export default function Header({ title, showBack = false, onBack }) {
                       color="#7c3aed"
                       style={styles.aiBubbleWatermark}
                     />
-                    {insightLoading || !currentInsight ? (
+                    {insight.loading ? (
                       <View style={styles.aiBubbleLoading}>
                         <ActivityIndicator size="small" color="#7c3aed" />
                         <Text style={styles.aiBubbleLoadingText}>
-                          Analyzing your academic data…
+                          Loading summary…
                         </Text>
+                      </View>
+                    ) : insight.error ? (
+                      <View>
+                        <Text style={styles.aiBubbleText}>Summary unavailable.</Text>
+                        <TouchableOpacity onPress={insight.refresh} accessibilityRole="button">
+                          <Text style={styles.aiBubbleTitle}>Retry</Text>
+                        </TouchableOpacity>
                       </View>
                     ) : (
                       <>
-                        <View style={styles.aiBubbleHeader}>
-                          <MaterialIcons name={currentInsight.icon} size={18} color="#7c3aed" />
-                          <Text style={styles.aiBubbleTitle}>{currentInsight.title}</Text>
-                        </View>
-                        <Text style={styles.aiBubbleText}>{currentInsight.content}</Text>
+                        <Text style={styles.aiBubbleTitle}>{insight.title}</Text>
+                        <ScrollView style={styles.aiSummaryScroll}>
+                          <Text style={styles.aiBubbleText}>
+                            {insight.data?.summary || "No summary available yet."}
+                          </Text>
+                        </ScrollView>
                       </>
                     )}
                   </LinearGradient>
@@ -227,7 +217,7 @@ export default function Header({ title, showBack = false, onBack }) {
                         color={selectedChip === "gpa" ? "#fff" : COLORS.textSecondary}
                       />
                       <Text style={[styles.chipText, selectedChip === "gpa" && styles.chipTextActive]}>
-                        GPA Forecast
+                        Grades
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -257,7 +247,9 @@ export default function Header({ title, showBack = false, onBack }) {
                 <View style={[styles.modalFooter, styles.footerRow]}>
                   <MaterialIcons name="lightbulb" size={14} color={COLORS.textTertiary} />
                   <Text style={styles.footerText}>
-                    AI recommendations update automatically based on your real-time course grades and attendance.
+                    {insight.data?.source === "gemini"
+                      ? "Prioritized by Gemini"
+                      : "Summaries use your academic records."}
                   </Text>
                 </View>
               </View>

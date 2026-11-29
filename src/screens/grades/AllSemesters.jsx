@@ -16,7 +16,7 @@ import Svg, { Circle } from "react-native-svg";
 import Header from "../../components/layout/Header";
 import Background from "../../components/layout/Background";
 import { ROUTES } from "../../navigation/routes";
-import { s, C, R, F } from "./AllSemesters.styles";
+import { s, C } from "./AllSemesters.styles";
 
 // ── SVG PROGRESS RING ─────────────────────────────────────
 // Mirrors: <svg class="w-20 h-20"> with animated stroke-dashoffset
@@ -77,63 +77,6 @@ const ProgressRing = ({ cgpa = 4.0, maxCgpa = 4.0 }) => {
     </View>
   );
 };
-const CgpaHeroCard = () => (
-  <View style={s.heroWrapper}>
-    <LinearGradient
-      colors={[C.primary, C.secondary]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={s.heroGradient}
-    >
-      {/* Decorative orbs — mirrors the absolute blurred circles */}
-      <View style={s.orbTopRight} />
-      <View style={s.orbBottomLeft} />
-
-      {/* Main content row */}
-      <View style={s.heroContent}>
-        {/* Left — CGPA + Goal Progress */}
-        <View style={s.heroLeft}>
-          {/* CGPA block */}
-          <View style={s.cgpaBlock}>
-            <Text style={s.cgpaLabel}>CURRENT CGPA</Text>
-            <View style={s.cgpaValueRow}>
-              <Text style={s.cgpaNumber}>{ACADEMIC_SUMMARY.cgpa}</Text>
-              <Text style={s.cgpaOutOf}>
-                / {ACADEMIC_SUMMARY.maxCgpa.toFixed(2)}
-              </Text>
-            </View>
-          </View>
-
-          {/* Goal progress strip — mirrors white/10 backdrop-blur box */}
-          <View style={s.goalBox}>
-            <Text style={s.goalLabel}>GOAL PROGRESS</Text>
-            <View style={s.goalRow}>
-              <View style={s.goalTrack}>
-                <View style={s.goalFill} />
-              </View>
-              <Text style={s.goalTarget}>{ACADEMIC_SUMMARY.target} Target</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Right — progress ring */}
-        <View style={s.heroRight}>
-          <ProgressRing />
-          <Text style={s.deanLabel}>DEAN'S LIST</Text>
-        </View>
-      </View>
-
-      {/* AI Insight mini-banner — mirrors the border-t section */}
-      <View style={s.insightBanner}>
-        <MaterialIcons name="psychology" size={16} color="#ffffff" />
-        <Text style={s.insightText}>
-          Lumina Insight: Maintain an A- in "Advanced Algorithms" to hit your
-          3.90 goal.
-        </Text>
-      </View>
-    </LinearGradient>
-  </View>
-);
 const SemesterRow = ({ item, onPress }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const isCurrent = item.isCurrent;
@@ -205,84 +148,29 @@ const SemesterRow = ({ item, onPress }) => {
     </Animated.View>
   );
 };
-const BAR_DATA = [
-  { height: "60%", color: C.surfaceContainer },
-  { height: "75%", color: C.surfaceContainer },
-  { height: "70%", color: C.surfaceContainer },
-  { height: "85%", color: C.primaryContainer },
-  { height: "95%", color: C.secondaryContainer },
-];
-
-const BarChart = () => {
-  const anims = useRef(BAR_DATA.map(() => new Animated.Value(0))).current;
-
-  useEffect(() => {
-    Animated.stagger(
-      80,
-      anims.map((anim) =>
-        Animated.spring(anim, {
-          toValue: 1,
-          tension: 60,
-          friction: 8,
-          useNativeDriver: true,
-        })
-      )
-    ).start();
-  }, []);
+const TrendCard = ({ semesters }) => {
+  const records = semesters.filter(({ gpa }) => Number.isFinite(gpa)).slice(0, 5).reverse();
 
   return (
-    <View style={s.chartRow}>
-      {BAR_DATA.map((bar, i) => (
-        <Animated.View
-          key={i}
-          style={[
-            s.chartBarWrapper,
-            {
-              transform: [
-                {
-                  scaleY: anims[i],
-                },
-              ],
-            },
-          ]}
-        >
-          <View
-            style={[
-              s.chartBar,
-              {
-                height: bar.height,
-                backgroundColor: bar.color,
-              },
-            ]}
-          />
-        </Animated.View>
-      ))}
+    <View style={s.trendCard}>
+      <View style={s.trendTitleRow}>
+        <MaterialIcons name="insights" size={18} color={C.secondary} />
+        <Text style={s.trendTitle}>Semester GPAs</Text>
+      </View>
+      {records.length ? (
+        <View style={s.chartRow}>
+          {records.map(({ id, name, gpa }) => (
+            <View key={id} style={s.chartBarWrapper} accessible accessibilityLabel={`${name}, GPA ${gpa}`}>
+              <View style={[s.chartBar, { height: `${gpa / 4 * 100}%`, backgroundColor: C.primaryContainer }]} />
+            </View>
+          ))}
+        </View>
+      ) : (
+        <Text style={s.trendBody}>No semester GPAs available yet.</Text>
+      )}
     </View>
   );
 };
-const TrendCard = () => (
-  <View style={s.trendCard}>
-    {/* Watermark icon */}
-    <View style={s.trendWatermark}>
-      <MaterialIcons name="auto-graph" size={48} color={C.secondary} />
-    </View>
-
-    {/* Title row */}
-    <View style={s.trendTitleRow}>
-      <MaterialIcons name="insights" size={18} color={C.secondary} />
-      <Text style={s.trendTitle}>Academic Trend</Text>
-    </View>
-
-    {/* Body */}
-    <Text style={s.trendBody}>
-      Your GPA has increased by{" "}
-      <Text style={s.trendHighlight}>0.17 pts</Text> over the last 3 semesters.
-    </Text>
-
-    {/* Bar chart */}
-    <BarChart />
-  </View>
-);
 
 const COLLAPSED_COUNT = 4;
 
@@ -305,39 +193,7 @@ export default function AllSemestersScreen({ navigation }) {
 
         setSummary(sumRes);
         
-        // Map backend semesters to frontend format
-        const history = Object.entries(semRes).map(([semNum, courses]) => {
-          return {
-            id: semNum,
-            name: `Semester ${semNum}`,
-            term: `Term ${semNum}`, // Adjust if you have term info
-            gpa: (courses.reduce((acc, c) => acc + (c.gpa || 0), 0) / (courses.length || 1)).toFixed(2),
-            isCurrent: false, // You might need to determine this based on active semester
-            finalNumbersUpdated: true,
-            courses: courses.map(c => ({
-              id: c.code,
-              name: c.course,
-              code: c.code,
-              creditHours: c.credit_hours,
-              letter: c.grade,
-              gpaPoints: c.gpa,
-              letterVariant: "green", // Default
-              progress: c.marks,
-              progressVariant: "green",
-              midterm: "-",
-              assignments: "-",
-              total: `${c.marks}%`
-            }))
-          };
-        }).reverse(); // Latest first
-
-        // Set the latest as current just for display purposes
-        if (history.length > 0) {
-          history[0].isCurrent = true;
-          history[0].finalNumbersUpdated = false;
-        }
-
-        setSemesters(history);
+        setSemesters(Array.isArray(semRes) ? semRes : []);
       } catch (e) {
         console.error(e);
       } finally {
@@ -405,29 +261,33 @@ export default function AllSemestersScreen({ navigation }) {
                     </View>
                   </View>
 
-                  <View style={s.goalBox}>
-                    <Text style={s.goalLabel}>GOAL PROGRESS</Text>
-                    <View style={s.goalRow}>
-                      <View style={s.goalTrack}>
-                        <View style={s.goalFill} />
+                  {Number.isFinite(summary.gpaGoal) && summary.gpaGoal > 0 && (
+                    <View style={s.goalBox}>
+                      <Text style={s.goalLabel}>GOAL PROGRESS</Text>
+                      <View style={s.goalRow}>
+                        <View style={s.goalTrack}>
+                          <View style={[s.goalFill, {
+                            width: `${Math.min(100, (summary.cgpa / summary.gpaGoal) * 100)}%`,
+                          }]} />
+                        </View>
+                        <Text style={s.goalTarget}>{summary.gpaGoal.toFixed(2)} Target</Text>
                       </View>
-                      <Text style={s.goalTarget}>{summary.gpaGoal?.toFixed(2) || "4.00"} Target</Text>
                     </View>
-                  </View>
+                  )}
                 </View>
 
                 <View style={s.heroRight}>
                   <ProgressRing cgpa={summary.cgpa} maxCgpa={4.0} />
-                  <Text style={s.deanLabel}>DEAN'S LIST</Text>
+                  <Text style={s.deanLabel}>{summary.academicStanding?.standing}</Text>
                 </View>
               </View>
 
-              <View style={s.insightBanner}>
-                <MaterialIcons name="psychology" size={16} color="#ffffff" />
-                <Text style={s.insightText}>
-                  Keep it up! Your SGPA for the latest semester is {summary.sgpa}.
-                </Text>
-              </View>
+              {semesters.length > 0 && Number.isFinite(summary.sgpa) && (
+                <View style={s.insightBanner}>
+                  <MaterialIcons name="psychology" size={16} color="#ffffff" />
+                  <Text style={s.insightText}>Latest SGPA: {summary.sgpa.toFixed(2)}</Text>
+                </View>
+              )}
             </LinearGradient>
           </View>
         )}
@@ -473,7 +333,7 @@ export default function AllSemestersScreen({ navigation }) {
           )}
         </View>
 
-        <TrendCard />
+        <TrendCard semesters={semesters} />
       </ScrollView>
     </View>
   );
