@@ -1,5 +1,3 @@
-require('dotenv').config();
-
 module.exports = {
   expo: {
     owner: "saif.dev",
@@ -35,11 +33,9 @@ module.exports = {
       usesCleartextTraffic: true
     },
     web: {
-      favicon: "./assets/favicon.png"
+      favicon: "./assets/images/icon.png"
     },
     extra: {
-      supabaseUrl: process.env.SUPABASE_URL,
-      supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
       eas: {
         projectId: "90ef3ea7-20b4-448d-94d3-f20d50cb7b3d"
       }

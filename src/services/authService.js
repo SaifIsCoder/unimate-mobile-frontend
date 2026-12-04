@@ -16,11 +16,6 @@ import {
 } from "../utils/validation";
 
 const LOGIN_ATTEMPT_KEY = "login_attempt_meta";
-const MAX_LOGIN_ATTEMPTS = 5;
-const LOGIN_LOCK_WINDOW_MS = 15 * 60 * 1000;
-
-const isPlainObject = (value) =>
-  Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
 const normalizeTenantCode = (tenantCode) => String(tenantCode || "").trim().toUpperCase();
 
@@ -48,68 +43,6 @@ const assertTenantCode = (tenantCode) => {
   }
 };
 
-const readLoginAttemptMeta = async () => {
-  try {
-    const raw = await AsyncStorage.getItem(LOGIN_ATTEMPT_KEY);
-    if (!raw) {
-      return { count: 0, windowStart: 0, lockedUntil: 0 };
-    }
-
-    const parsed = JSON.parse(raw);
-    return {
-      count: Number(parsed?.count || 0),
-      windowStart: Number(parsed?.windowStart || 0),
-      lockedUntil: Number(parsed?.lockedUntil || 0),
-    };
-  } catch (error) {
-    return { count: 0, windowStart: 0, lockedUntil: 0 };
-  }
-};
-
-const writeLoginAttemptMeta = async (meta) => {
-  try {
-    await AsyncStorage.setItem(LOGIN_ATTEMPT_KEY, JSON.stringify(meta));
-  } catch (error) {
-    console.error("Error storing login attempt metadata:", error);
-  }
-};
-
-const enforceLoginRateLimit = async () => {
-  const meta = await readLoginAttemptMeta();
-  const now = Date.now();
-
-  if (meta.lockedUntil > now) {
-    const waitMinutes = Math.ceil((meta.lockedUntil - now) / 60000);
-    throw new Error(`Too many login attempts. Try again in ${waitMinutes} minute(s).`);
-  }
-
-  if (meta.windowStart && now - meta.windowStart > LOGIN_LOCK_WINDOW_MS) {
-    await writeLoginAttemptMeta({ count: 0, windowStart: 0, lockedUntil: 0 });
-  }
-};
-
-const markFailedLoginAttempt = async () => {
-  const meta = await readLoginAttemptMeta();
-  const now = Date.now();
-
-  let nextCount = 1;
-  let windowStart = now;
-
-  if (meta.windowStart && now - meta.windowStart <= LOGIN_LOCK_WINDOW_MS) {
-    nextCount = meta.count + 1;
-    windowStart = meta.windowStart;
-  }
-
-  const lockedUntil =
-    nextCount >= MAX_LOGIN_ATTEMPTS ? now + LOGIN_LOCK_WINDOW_MS : 0;
-
-  await writeLoginAttemptMeta({
-    count: nextCount,
-    windowStart,
-    lockedUntil,
-  });
-};
-
 const resetLoginAttempts = async () => {
   try {
     await AsyncStorage.removeItem(LOGIN_ATTEMPT_KEY);
@@ -117,27 +50,6 @@ const resetLoginAttempts = async () => {
     console.error("Error clearing login attempt metadata:", error);
   }
 };
-
-const parseAuthPayload = (payload, actionLabel) => {
-  if (!isPlainObject(payload)) {
-    throw new Error(`${actionLabel} failed: server returned an invalid response.`);
-  }
-
-  const data = payload.data;
-  if (!isPlainObject(data)) {
-    throw new Error(`${actionLabel} failed: missing response data.`);
-  }
-
-  return data;
-};
-
-const isCredentialError = (error) =>
-  error instanceof ApiError && error.status === 401;
-
-const isPendingActivationError = (error) =>
-  error instanceof ApiError &&
-  error.status === 403 &&
-  /pending|inactive|administrator/i.test(error.message);
 
 /**
  * Authenticate user against UniMate API

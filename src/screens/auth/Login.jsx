@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -77,7 +77,7 @@ const InputField = ({
 
 // ── SIGN IN BUTTON ────────────────────────────────────────
 const SignInButton = ({ onPress, loading }) => {
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const [scaleAnim] = useState(() => new Animated.Value(1));
 
   return (
     <Pressable
@@ -98,7 +98,7 @@ const SignInButton = ({ onPress, loading }) => {
 };
 
 // ── MAIN SCREEN ───────────────────────────────────────────
-export default function Login({ navigation }) {
+export default function Login() {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

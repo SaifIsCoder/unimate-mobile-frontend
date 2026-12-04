@@ -1,7 +1,7 @@
 // ─── EVENTS SCREEN ────────────────────────────────────────────────────────
 // Live feeds from GET /api/v1/events with status + category filters.
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -41,7 +41,7 @@ const getEventStatus = (datetime) => {
   return eventDay >= today ? "Current" : "Past";
 };
 
-const EventCard = React.memo(({ event }) => {
+const EventCard = React.memo(function EventCard({ event }) {
   const catKey = event.category?.toLowerCase() || "academic";
   const cfg = EVENT_CATEGORIES[catKey] || EVENT_CATEGORIES.seminar;
   const accent = ACCENT[cfg.accent] || ACCENT.purple;
@@ -85,7 +85,38 @@ const EventCard = React.memo(({ event }) => {
   );
 });
 
-export default function EventsScreen({ navigation }) {
+const loadMappedEvents = async () => {
+  const res = await listEvents();
+
+  return (res || []).map((e) => {
+    const start = e.start_time || e.date;
+    const eventDate = start
+      ? new Date(start).toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        })
+      : "TBA";
+    const eventTime = start
+      ? new Date(start).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
+
+    return {
+      id: String(e.id),
+      category: e.category || "academic",
+      title: e.title || "University Event",
+      datetime: start,
+      date: eventDate,
+      time: eventTime,
+      location: e.location || "Campus",
+    };
+  });
+};
+
+export default function EventsScreen() {
   const insets = useSafeAreaInsets();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -94,38 +125,37 @@ export default function EventsScreen({ navigation }) {
   const [statusFilter, setStatusFilter] = useState("All");
   const [categoryFilter, setCategoryFilter] = useState("All");
 
-  const fetchEvents = useCallback(async () => {
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      try {
+        const mapped = await loadMappedEvents();
+        if (!active) return;
+        setErrorMsg(null);
+        setEvents(mapped);
+      } catch (err) {
+        console.error("Failed to load events:", err);
+        if (active) {
+          setErrorMsg("Unable to retrieve events from server.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setErrorMsg(null);
     try {
-      setErrorMsg(null);
-      const res = await listEvents();
-
-      const mapped = (res || []).map((e) => {
-        const start = e.start_time || e.date;
-        const eventDate = start
-          ? new Date(start).toLocaleDateString(undefined, {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-            })
-          : "TBA";
-        const eventTime = start
-          ? new Date(start).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "";
-
-        return {
-          id: String(e.id),
-          category: e.category || "academic",
-          title: e.title || "University Event",
-          datetime: start,
-          date: eventDate,
-          time: eventTime,
-          location: e.location || "Campus",
-        };
-      });
-
+      const mapped = await loadMappedEvents();
       setEvents(mapped);
     } catch (err) {
       console.error("Failed to load events:", err);
@@ -134,15 +164,6 @@ export default function EventsScreen({ navigation }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    fetchEvents();
-  }, [fetchEvents]);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchEvents();
   };
 
   const filtered = useMemo(() => {

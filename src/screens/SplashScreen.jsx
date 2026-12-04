@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,90 +9,28 @@ import {
   Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Path, Circle, Line, Rect, G, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { styles } from './SplashScreen.styles';
 
 const { width, height } = Dimensions.get('window');
 
-// ─── Animated SVG Logo ───────────────────────────────────────────────────────
-const UniMateLogo = ({ glowOpacity }) => (
-  <Svg width={160} height={160} viewBox="0 0 160 160" fill="none">
-    <Defs>
-      <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-        <Stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.6" />
-        <Stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
-      </RadialGradient>
-    </Defs>
-
-    {/* Ambient glow circle */}
-    <Circle cx="80" cy="80" r="78" fill="url(#glow)" opacity={0.5} />
-
-    {/* Monitor base */}
-    <Rect x="62" y="118" width="36" height="8" rx="4" fill="white" opacity={0.9} />
-    <Rect x="74" y="110" width="12" height="10" rx="2" fill="white" opacity={0.9} />
-
-    {/* Monitor frame */}
-    <Path
-      d="M28 38 L28 108 Q28 114 34 114 L126 114 Q132 114 132 108 L132 38 Q132 32 126 32 L34 32 Q28 32 28 38Z"
-      stroke="white"
-      strokeWidth="5"
-      fill="none"
-      strokeLinejoin="round"
-    />
-
-    {/* Open book - left page */}
-    <Path
-      d="M80 52 C80 52 60 56 44 68 L44 102 C60 90 80 88 80 88 L80 52Z"
-      fill="white"
-      opacity={0.95}
-    />
-    {/* Left page lines */}
-    <Line x1="52" y1="76" x2="72" y2="72" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" opacity={0.6} />
-    <Line x1="52" y1="84" x2="72" y2="80" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" opacity={0.6} />
-    <Line x1="52" y1="92" x2="72" y2="88" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" opacity={0.6} />
-
-    {/* Open book - right page */}
-    <Path
-      d="M80 52 C80 52 100 56 116 68 L116 102 C100 90 80 88 80 88 L80 52Z"
-      fill="white"
-      opacity={0.95}
-    />
-    {/* Right page lines */}
-    <Line x1="108" y1="76" x2="88" y2="72" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" opacity={0.6} />
-    <Line x1="108" y1="84" x2="88" y2="80" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" opacity={0.6} />
-    <Line x1="108" y1="92" x2="88" y2="88" stroke="#7C3AED" strokeWidth="1.5" strokeLinecap="round" opacity={0.6} />
-
-    {/* Book spine */}
-    <Path d="M80 52 L80 88" stroke="#C4B5FD" strokeWidth="2" strokeLinecap="round" />
-
-    {/* AI node - top right */}
-    <Circle cx="124" cy="32" r="5" fill="white" opacity={0.9} />
-    <Circle cx="138" cy="22" r="3.5" fill="white" opacity={0.7} />
-    <Line x1="124" y1="32" x2="138" y2="22" stroke="white" strokeWidth="1.5" opacity={0.5} />
-
-    {/* AI node - top left */}
-    <Circle cx="36" cy="30" r="3.5" fill="white" opacity={0.7} />
-    <Line x1="36" y1="30" x2="48" y2="38" stroke="white" strokeWidth="1.5" opacity={0.5} />
-
-    {/* AI node - bottom */}
-    <Circle cx="80" cy="90" r="3" fill="#C4B5FD" opacity={0.8} />
-  </Svg>
-);
-
 // ─── Main Splash Screen ───────────────────────────────────────────────────────
 export default function SplashScreen({ onFinish }) {
+  const onFinishRef = useRef(onFinish);
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
+
   // Animation values
-  const fadeFromBlack   = useRef(new Animated.Value(0)).current;
-  const logoScale       = useRef(new Animated.Value(0.72)).current;
-  const logoOpacity     = useRef(new Animated.Value(0)).current;
-  const glowOpacity     = useRef(new Animated.Value(0)).current;
-  const sweepX          = useRef(new Animated.Value(-200)).current;
-  const titleOpacity    = useRef(new Animated.Value(0)).current;
-  const titleY          = useRef(new Animated.Value(18)).current;
-  const taglineOpacity  = useRef(new Animated.Value(0)).current;
-  const taglineY        = useRef(new Animated.Value(12)).current;
-  const breatheAnim     = useRef(new Animated.Value(1)).current;
-  const exitOpacity     = useRef(new Animated.Value(1)).current;
+  const [fadeFromBlack]  = useState(() => new Animated.Value(0));
+  const [logoScale]      = useState(() => new Animated.Value(0.72));
+  const [logoOpacity]    = useState(() => new Animated.Value(0));
+  const [glowOpacity]    = useState(() => new Animated.Value(0));
+  const [titleOpacity]   = useState(() => new Animated.Value(0));
+  const [titleY]         = useState(() => new Animated.Value(18));
+  const [taglineOpacity] = useState(() => new Animated.Value(0));
+  const [taglineY]       = useState(() => new Animated.Value(12));
+  const [breatheAnim]    = useState(() => new Animated.Value(1));
+  const [exitOpacity]    = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     const breathing = Animated.loop(
@@ -154,7 +92,7 @@ export default function SplashScreen({ onFinish }) {
       }),
     ]).start(() => {
       breathing.stop();
-      onFinish?.();
+      onFinishRef.current?.();
     });
 
     // Start breathing mid-sequence (after logo appears)
@@ -163,7 +101,18 @@ export default function SplashScreen({ onFinish }) {
       clearTimeout(breatheTimer);
       breathing.stop();
     };
-  }, []);
+  }, [
+    breatheAnim,
+    exitOpacity,
+    fadeFromBlack,
+    glowOpacity,
+    logoOpacity,
+    logoScale,
+    taglineOpacity,
+    taglineY,
+    titleOpacity,
+    titleY,
+  ]);
 
   return (
     <Animated.View style={[styles.root, { opacity: exitOpacity }]}>

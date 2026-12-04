@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -218,6 +218,56 @@ const TaskCard = ({ item, hasUpdate }) => {
   );
 };
 
+const loadMappedTasks = async () => {
+  const res = await listMyAssignments();
+
+  return (res || []).map((a) => {
+    let accent = "#3b82f6";
+    let badgeBg = "#eff6ff";
+    let badgeText = "#1d4ed8";
+
+    const priorityLower = String(a.priority || "").toLowerCase();
+    if (priorityLower === "high" || priorityLower === "critical") {
+      accent = "#dc2626";
+      badgeBg = "#ffdad6";
+      badgeText = "#93000a";
+    } else if (priorityLower === "medium") {
+      accent = "#6063ee";
+      badgeBg = "#e5dcf4";
+      badgeText = "#666073";
+    }
+
+    const dueFormatted = a.due
+      ? new Date(a.due).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : "No deadline";
+
+    return {
+      id: String(a.id),
+      title: a.title,
+      course: a.subject || "Course",
+      subject: a.subject || "Course",
+      due: dueFormatted,
+      progress: Number(a.progress || 0),
+      difficulty: a.difficulty,
+      priority: a.priority || "Medium",
+      status: a.status || "pending",
+      isGraded: Boolean(a.isGraded || a.is_graded),
+      marks: a.marks !== null && a.marks !== undefined ? a.marks : null,
+      maxMarks: a.maxMarks || a.max_marks || 100,
+      submittedAt: a.submittedAt || a.submitted_at,
+      feedback: a.feedback,
+      accentColor: accent,
+      badgeBg,
+      badgeText,
+      progressColor: accent,
+    };
+  });
+};
+
 export default function TasksScreen() {
   const [activeFilter, setActiveFilter] = useState("All");
   const { hasUnreadForEntity } = useNotifications();
@@ -229,57 +279,37 @@ export default function TasksScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
-  const fetchTasks = useCallback(async () => {
-    try {
-      setErrorMsg(null);
-      const res = await listMyAssignments();
-
-      const mapped = (res || []).map((a) => {
-        let accent = "#3b82f6";
-        let badgeBg = "#eff6ff";
-        let badgeText = "#1d4ed8";
-
-        const priorityLower = String(a.priority || "").toLowerCase();
-        if (priorityLower === "high" || priorityLower === "critical") {
-          accent = "#dc2626";
-          badgeBg = "#ffdad6";
-          badgeText = "#93000a";
-        } else if (priorityLower === "medium") {
-          accent = "#6063ee";
-          badgeBg = "#e5dcf4";
-          badgeText = "#666073";
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      try {
+        const mapped = await loadMappedTasks();
+        if (!active) return;
+        setErrorMsg(null);
+        setAssignments(mapped);
+      } catch (err) {
+        console.error("Failed to load assignments:", err);
+        if (active) {
+          setErrorMsg("Unable to retrieve tasks from server.");
         }
+      } finally {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-        const dueFormatted = a.due
-          ? new Date(a.due).toLocaleDateString(undefined, {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "No deadline";
-
-        return {
-          id: String(a.id),
-          title: a.title,
-          course: a.subject || "Course",
-          subject: a.subject || "Course",
-          due: dueFormatted,
-          progress: Number(a.progress || 0),
-          difficulty: a.difficulty,
-          priority: a.priority || "Medium",
-          status: a.status || "pending",
-          isGraded: Boolean(a.isGraded || a.is_graded),
-          marks: a.marks !== null && a.marks !== undefined ? a.marks : null,
-          maxMarks: a.maxMarks || a.max_marks || 100,
-          submittedAt: a.submittedAt || a.submitted_at,
-          feedback: a.feedback,
-          accentColor: accent,
-          badgeBg,
-          badgeText,
-          progressColor: accent,
-        };
-      });
-
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setErrorMsg(null);
+    try {
+      const mapped = await loadMappedTasks();
       setAssignments(mapped);
     } catch (err) {
       console.error("Failed to load assignments:", err);
@@ -288,15 +318,6 @@ export default function TasksScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchTasks();
     aiBrief.refresh?.();
   };
 

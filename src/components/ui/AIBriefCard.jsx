@@ -1,7 +1,7 @@
 // ─── AI BRIEF CARD ────────────────────────────────────────────────────────────
 // Gradient "AI insight" card. Accepts either a string or { summary, tags }.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -23,7 +23,7 @@ if (Platform.OS === 'android') {
 
 // ── Loading skeleton ──────────────────────────────────────────────────────────
 const Skeleton = () => {
-  const pulse = useRef(new Animated.Value(0.35)).current;
+  const [pulse] = useState(() => new Animated.Value(0.35));
 
   useEffect(() => {
     const loop = Animated.loop(

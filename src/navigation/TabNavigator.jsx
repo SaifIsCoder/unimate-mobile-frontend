@@ -8,6 +8,7 @@ import ScheduleScreen from '../screens/ScheduleScreen';
 import UpdatesScreen from '../screens/updates/UpdatesScreen';
 import TasksScreen from '../screens/TasksScreen';
 import GradesScreen from '../screens/grades/GradesScreen';
+import { useUser } from '../context/UserContext';
 
 const Tab = createBottomTabNavigator();
 
@@ -34,8 +35,6 @@ const screenOptions = ({ route }) => ({
     <MaterialIcons name={TAB_ICONS[route.name]} size={size} color={color} />
   ),
 });
-
-import { useUser } from '../context/UserContext';
 
 export default function TabNavigator() {
   const { user } = useUser();

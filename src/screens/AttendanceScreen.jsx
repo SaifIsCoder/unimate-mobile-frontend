@@ -1,7 +1,7 @@
 // ─── ATTENDANCE ALERT & HISTORY SCREEN ──────────────────────────────────────────────
 // Full attendance breakdown per subject, 75% eligibility warning badge, and interactive session history.
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { COLORS, ACCENT, RADIUS, FONT } from "../theme";
+import { COLORS, RADIUS } from "../theme";
 import Header from "../components/layout/Header";
 import Background from "../components/layout/Background";
 import { FilterPill } from "../components/ui";
@@ -49,7 +49,7 @@ const getAttendanceStatus = (pct) => {
   };
 };
 
-const SubjectRow = React.memo(({ subject, onSelect }) => {
+const SubjectRow = React.memo(function SubjectRow({ subject, onSelect }) {
   const pct = Math.round(subject.pct);
   const st = getAttendanceStatus(pct);
   const needed = subject.classesNeeded || Math.max(0, Math.ceil(0.75 * subject.total - subject.attended));
@@ -104,7 +104,24 @@ const SubjectRow = React.memo(({ subject, onSelect }) => {
   );
 });
 
-export default function AttendanceScreen({ navigation }) {
+const loadAttendanceRecords = async () => {
+  const res = await getMyAttendance();
+  const mapped = (res?.courses || []).map((c) => ({
+    id: c.offering_id || c.course_code,
+    offeringId: c.offering_id,
+    name: c.course_title || "Course",
+    code: c.course_code || "",
+    attended: Number(c.present || 0),
+    total: Math.max(1, Number(c.total_lectures || 1) - Number(c.leave || 0)),
+    pct: Number(c.attendance_percentage || 0),
+    classesNeeded: c.classes_needed_for_eligibility,
+    remainingAbsences: c.remaining_allowable_absences,
+    eligible: c.eligible_for_exam ?? (c.attendance_percentage >= 75),
+  }));
+  return { res, mapped };
+};
+
+export default function AttendanceScreen() {
   const insets = useSafeAreaInsets();
   const [statusFilter, setStatusFilter] = useState("All");
 
@@ -120,25 +137,39 @@ export default function AttendanceScreen({ navigation }) {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState(null);
 
-  const fetchAttendance = useCallback(async () => {
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      try {
+        const { res, mapped } = await loadAttendanceRecords();
+        if (!active) return;
+        setErrorMsg(null);
+        setSummaryData(res);
+        setAttendanceData(mapped);
+      } catch (err) {
+        console.error("Failed to load attendance:", err);
+        if (active) {
+          setErrorMsg("Unable to retrieve attendance records from server.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setErrorMsg(null);
     try {
-      setErrorMsg(null);
-      const res = await getMyAttendance();
+      const { res, mapped } = await loadAttendanceRecords();
       setSummaryData(res);
-
-      const mapped = (res?.courses || []).map((c) => ({
-        id: c.offering_id || c.course_code,
-        offeringId: c.offering_id,
-        name: c.course_title || "Course",
-        code: c.course_code || "",
-        attended: Number(c.present || 0),
-        total: Math.max(1, Number(c.total_lectures || 1) - Number(c.leave || 0)),
-        pct: Number(c.attendance_percentage || 0),
-        classesNeeded: c.classes_needed_for_eligibility,
-        remainingAbsences: c.remaining_allowable_absences,
-        eligible: c.eligible_for_exam ?? (c.attendance_percentage >= 75),
-      }));
-
       setAttendanceData(mapped);
     } catch (err) {
       console.error("Failed to load attendance:", err);
@@ -147,15 +178,6 @@ export default function AttendanceScreen({ navigation }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    fetchAttendance();
-  }, [fetchAttendance]);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchAttendance();
   };
 
   const handleOpenHistory = async (course) => {
@@ -197,8 +219,6 @@ export default function AttendanceScreen({ navigation }) {
         : withStatus.filter((s) => s.status === statusFilter),
     [withStatus, statusFilter]
   );
-
-  const atRiskCount = withStatus.filter((s) => s.status !== "Safe").length;
 
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
@@ -529,7 +549,6 @@ export default function AttendanceScreen({ navigation }) {
                   const isPresent = status === "present";
                   const isAbsent = status === "absent";
                   const isLeave = status === "leave";
-                  const isLate = status === "late";
 
                   const tagBg = isPresent
                     ? "#D1FAE5"

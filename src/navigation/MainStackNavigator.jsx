@@ -12,11 +12,11 @@ import SemesterDetailScreen from '../screens/grades/SemesterDetailScreen';
 import SetPasswordScreen from '../screens/auth/SetPasswordScreen';
 import EventsScreen from '../screens/EventsScreen';
 import AttendanceScreen from '../screens/AttendanceScreen';
+import { useUser } from '../context/UserContext';
 
 const MainStack = createNativeStackNavigator();
 
 // Tabs + screens reachable from tabs that should not appear in the tab bar.
-import { useUser } from '../context/UserContext';
 
 export default function MainStackNavigator() {
   const { user } = useUser();

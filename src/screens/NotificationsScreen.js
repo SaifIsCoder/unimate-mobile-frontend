@@ -20,7 +20,6 @@ import { useUser } from '../context/UserContext';
 import {
   PRIORITY_CONFIG,
   ENTITY_ICON_MAP,
-  NOTIFICATION_PRIORITIES,
 } from '../constants/notificationConstants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -40,7 +39,7 @@ const PriorityHeader = ({ priority }) => {
 };
 
 // ── Notification Card ────────────────────────────────────────────────────────
-const NotifCard = React.memo(({ item, onPress }) => {
+const NotifCard = React.memo(function NotifCard({ item, onPress }) {
   const config = PRIORITY_CONFIG[item.priority] || PRIORITY_CONFIG.MEDIUM;
   const entityIcon = ENTITY_ICON_MAP[item.entityType] || 'campaign';
 

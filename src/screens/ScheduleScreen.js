@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
-import { COLORS, RADIUS, FONT, ACCENT } from "../theme";
+import { COLORS } from "../theme";
 import Header from "../components/layout/Header";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -73,7 +73,7 @@ const DAYS_OF_WEEK = [
 // ANIMATED PRESS WRAPPER
 // ─────────────────────────────────────────────────────────────────────────────
 const Pressable = ({ onPress, style, children }) => {
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const press = () => {
     Animated.sequence([
       Animated.timing(scale, {
@@ -285,7 +285,53 @@ const formatScheduleTime = (timeStr) => {
   return timeStr.substring(0, 5);
 };
 
-export default function ScheduleScreen({ navigation }) {
+const loadScheduleForDate = async (date) => {
+  const dateString = format(date, "yyyy-MM-dd");
+  const res = await getMySchedule({ date: dateString });
+  const scheduleList = Array.isArray(res) ? res : res?.days ? [] : [];
+
+  return scheduleList.map((sch) => {
+    const start = formatScheduleTime(sch.startTime || sch.start_time);
+    const end = formatScheduleTime(sch.endTime || sch.end_time);
+
+    let status = "next";
+    if (sch.status === "cancelled" || sch.isCancelled) status = "cancelled";
+    else if (sch.status === "rescheduled" || sch.isRescheduled)
+      status = "rescheduled";
+    else if (sch.status === "completed" || sch.status === "done")
+      status = "done";
+
+    return {
+      id: sch.id || sch.schedule_id,
+      time: start && end ? `${start} - ${end}` : start || "TBA",
+      name:
+        sch.courseName ||
+        sch.course_title ||
+        sch.offering?.course?.title ||
+        "Course",
+      code:
+        sch.courseCode ||
+        sch.course_code ||
+        sch.offering?.course?.code ||
+        "",
+      room: sch.rescheduledRoom || sch.room || "TBA",
+      teacher:
+        sch.teacher_name ||
+        sch.teacher_email ||
+        sch.offering?.teacher?.name ||
+        "",
+      status,
+      statusNote: sch.status_reason || (sch.isCancelled ? "Class Cancelled" : ""),
+    };
+  });
+};
+
+const loadWeeklyOverview = async () => {
+  const res = await getWeeklySchedule();
+  return res?.days || {};
+};
+
+export default function ScheduleScreen() {
   const insets = useSafeAreaInsets();
   const aiBrief = useAIBrief("schedule");
 
@@ -301,92 +347,93 @@ export default function ScheduleScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
-  const fetchScheduleForDate = useCallback(async (date) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const dateString = format(date, "yyyy-MM-dd");
-      const res = await getMySchedule({ date: dateString });
-
-      const scheduleList = Array.isArray(res) ? res : res?.days ? [] : [];
-
-      const mappedClasses = scheduleList.map((sch) => {
-        const start = formatScheduleTime(sch.startTime || sch.start_time);
-        const end = formatScheduleTime(sch.endTime || sch.end_time);
-
-        let status = "next";
-        if (sch.status === "cancelled" || sch.isCancelled) status = "cancelled";
-        else if (sch.status === "rescheduled" || sch.isRescheduled)
-          status = "rescheduled";
-        else if (sch.status === "completed" || sch.status === "done")
-          status = "done";
-
-        return {
-          id: sch.id || sch.schedule_id,
-          time: start && end ? `${start} - ${end}` : start || "TBA",
-          name:
-            sch.courseName ||
-            sch.course_title ||
-            sch.offering?.course?.title ||
-            "Course",
-          code:
-            sch.courseCode ||
-            sch.course_code ||
-            sch.offering?.course?.code ||
-            "",
-          room: sch.rescheduledRoom || sch.room || "TBA",
-          teacher:
-            sch.teacher_name ||
-            sch.teacher_email ||
-            sch.offering?.teacher?.name ||
-            "",
-          status,
-          statusNote: sch.status_reason || (sch.isCancelled ? "Class Cancelled" : ""),
-        };
-      });
-
-      setClasses(mappedClasses);
-    } catch (err) {
-      console.error("Failed to load schedule:", err);
-      setError("Unable to load timetable from server.");
-      setClasses([]);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
-
-  const fetchWeeklyOverview = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await getWeeklySchedule();
-      setWeeklyOverview(res?.days || {});
-    } catch (err) {
-      console.error("Failed to load weekly schedule:", err);
-      setError("Unable to load weekly timetable.");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (viewMode === "day") {
-      fetchScheduleForDate(selectedDate);
-    } else {
-      fetchWeeklyOverview();
-    }
-  }, [viewMode, selectedDate, fetchScheduleForDate, fetchWeeklyOverview]);
+    let active = true;
+    const run = async () => {
+      if (viewMode === "day") {
+        try {
+          const mappedClasses = await loadScheduleForDate(selectedDate);
+          if (!active) return;
+          setError(null);
+          setClasses(mappedClasses);
+        } catch (err) {
+          console.error("Failed to load schedule:", err);
+          if (active) {
+            setError("Unable to load timetable from server.");
+            setClasses([]);
+          }
+        } finally {
+          if (active) {
+            setLoading(false);
+            setRefreshing(false);
+          }
+        }
+      } else {
+        try {
+          const days = await loadWeeklyOverview();
+          if (!active) return;
+          setError(null);
+          setWeeklyOverview(days);
+        } catch (err) {
+          console.error("Failed to load weekly schedule:", err);
+          if (active) {
+            setError("Unable to load weekly timetable.");
+          }
+        } finally {
+          if (active) {
+            setLoading(false);
+            setRefreshing(false);
+          }
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, [viewMode, selectedDate]);
 
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
     if (viewMode === "day") {
-      fetchScheduleForDate(selectedDate);
+      try {
+        const mappedClasses = await loadScheduleForDate(selectedDate);
+        setClasses(mappedClasses);
+      } catch (err) {
+        console.error("Failed to load schedule:", err);
+        setError("Unable to load timetable from server.");
+        setClasses([]);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
     } else {
-      fetchWeeklyOverview();
+      try {
+        const days = await loadWeeklyOverview();
+        setWeeklyOverview(days);
+      } catch (err) {
+        console.error("Failed to load weekly schedule:", err);
+        setError("Unable to load weekly timetable.");
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
     aiBrief.refresh?.();
+  };
+
+  const handleSelectViewMode = (mode) => {
+    if (mode === viewMode) return;
+    setLoading(true);
+    setError(null);
+    setViewMode(mode);
+  };
+
+  const handleSelectDate = (date) => {
+    setLoading(true);
+    setError(null);
+    setSelectedDate(date);
   };
 
   const weekDays = Array.from({ length: 7 }).map((_, i) => {
@@ -430,7 +477,7 @@ export default function ScheduleScreen({ navigation }) {
         }}
       >
         <TouchableOpacity
-          onPress={() => setViewMode("day")}
+          onPress={() => handleSelectViewMode("day")}
           style={{
             flex: 1,
             paddingVertical: 7,
@@ -451,7 +498,7 @@ export default function ScheduleScreen({ navigation }) {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => setViewMode("weekly")}
+          onPress={() => handleSelectViewMode("weekly")}
           style={{
             flex: 1,
             paddingVertical: 7,
@@ -476,7 +523,7 @@ export default function ScheduleScreen({ navigation }) {
       {viewMode === "day" && (
         <DateStrip
           selectedDay={selectedDayIndex >= 0 ? selectedDayIndex : -1}
-          setSelectedDay={(i) => setSelectedDate(weekDays[i].date)}
+          setSelectedDay={(i) => handleSelectDate(weekDays[i].date)}
           month={monthLabel}
           onPrevMonth={handlePrevWeek}
           onNextMonth={handleNextWeek}

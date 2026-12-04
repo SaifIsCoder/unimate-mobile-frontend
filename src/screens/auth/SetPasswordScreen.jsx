@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -12,13 +12,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useUser } from "../../context/UserContext";
 import { setUserPassword } from "../../services/authService";
 
-import Header from "../../components/layout/Header";
 import Background from "../../components/layout/Background";
-import { s, C, R, F } from "./SetPasswordScreen.styles";
+import { s, C } from "./SetPasswordScreen.styles";
 
 // ── PASSWORD STRENGTH ─────────────────────────────────────
 const getStrength = (val) => {
@@ -43,7 +41,7 @@ const PasswordInput = ({ label, value, onChange, showStrength }) => {
   const meta = getStrengthMeta(strength);
 
   // Animated width for strength bar
-  const widthAnim = useRef(new Animated.Value(0)).current;
+  const [widthAnim] = useState(() => new Animated.Value(0));
 
   const handleChange = (text) => {
     onChange(text);
@@ -138,7 +136,7 @@ const RequirementsBox = () => (
 
 // ── SUBMIT BUTTON ─────────────────────────────────────────
 const SubmitButton = ({ onPress, loading }) => {
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const [scaleAnim] = useState(() => new Animated.Value(1));
 
   return (
     <Pressable
@@ -182,7 +180,7 @@ const SecurityFooter = () => (
 );
 
 // ── MAIN SCREEN ───────────────────────────────────────────
-export default function SetPasswordScreen({ navigation }) {
+export default function SetPasswordScreen() {
   const insets = useSafeAreaInsets();
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");

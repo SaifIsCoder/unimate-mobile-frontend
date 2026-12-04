@@ -71,7 +71,7 @@ export const requestPermissions = async () => {
     }
 
     if (finalStatus !== 'granted') {
-      console.log('Notification permissions not granted');
+      console.info('Notification permissions not granted');
       return false;
     }
 
@@ -90,7 +90,7 @@ export const scheduleNotification = async (title, body, data = {}) => {
   try {
     const hasPermission = await requestPermissions();
     if (!hasPermission) {
-      console.log('Notification permissions not granted');
+      console.info('Notification permissions not granted');
       return null;
     }
 
@@ -129,7 +129,7 @@ export const scheduleDelayedNotification = async (title, body, seconds, data = {
   try {
     const hasPermission = await requestPermissions();
     if (!hasPermission) {
-      console.log('Notification permissions not granted');
+      console.info('Notification permissions not granted');
       return null;
     }
 

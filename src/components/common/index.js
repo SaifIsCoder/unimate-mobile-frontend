@@ -4,4 +4,3 @@
 export { default as NotificationBell } from './NotificationBell';
 export { BackButton } from './BackButton';
 export { EmptyState } from './EmptyState';
-export { Loader } from './Loader';

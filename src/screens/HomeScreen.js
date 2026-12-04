@@ -1,7 +1,7 @@
 // ─── HOME SCREEN (FULL REWRITE) ───────────────────────────────────────────
 // Sections: Header → AI Brief → Classes Banner → Attendance Alert → Tasks → Upcoming
 
-import React, { useRef, useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { COLORS, RADIUS, FONT } from "../theme";
+import { COLORS } from "../theme";
 import { AIBriefCard } from "../components/ui";
 import { useAIBrief } from "../hooks/useAIBrief";
 import Header from "../components/layout/Header";
@@ -28,7 +28,7 @@ import { styles, alertStyles, taskStyles, eventStyles } from "./HomeScreen.style
 
 // ─── Animated press wrapper ──────────────────────────────────────────────────
 const Pressable = ({ onPress, style, children }) => {
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const press = () => {
     Animated.sequence([
       Animated.timing(scale, {
@@ -361,6 +361,22 @@ const UpcomingSection = ({ navigation, events }) => (
   </View>
 );
 
+const loadMappedHomeData = async () => {
+  const [schRes, attRes, tskRes, evRes] = await Promise.all([
+    getTodaySchedule().catch(() => []),
+    getMyAttendance().catch(() => ({ courses: [] })),
+    listMyAssignments().catch(() => []),
+    listUpcomingEvents().catch(() => []),
+  ]);
+
+  return {
+    scheduleData: { classes: schRes, classCount: schRes.length },
+    attendanceData: attRes.courses || [],
+    tasks: tskRes.filter((t) => t.status === "pending" || t.status === "overdue"),
+    events: evRes,
+  };
+};
+
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const aiBrief = useAIBrief("home");
@@ -374,20 +390,14 @@ export default function HomeScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
-  const loadHomeData = useCallback(async () => {
+  const reloadHomeData = async () => {
     try {
       setLoadError(null);
-      const [schRes, attRes, tskRes, evRes] = await Promise.all([
-        getTodaySchedule().catch(() => []),
-        getMyAttendance().catch(() => ({ courses: [] })),
-        listMyAssignments().catch(() => []),
-        listUpcomingEvents().catch(() => []),
-      ]);
-
-      setScheduleData({ classes: schRes, classCount: schRes.length });
-      setAttendanceData(attRes.courses || []);
-      setTasks(tskRes.filter((t) => t.status === "pending" || t.status === "overdue"));
-      setEvents(evRes);
+      const data = await loadMappedHomeData();
+      setScheduleData(data.scheduleData);
+      setAttendanceData(data.attendanceData);
+      setTasks(data.tasks);
+      setEvents(data.events);
     } catch (err) {
       console.error("Error loading home data:", err);
       setLoadError("Unable to load latest data from server.");
@@ -395,15 +405,40 @@ export default function HomeScreen({ navigation }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
-    loadHomeData();
-  }, [loadHomeData]);
+    let active = true;
+    const run = async () => {
+      try {
+        const data = await loadMappedHomeData();
+        if (!active) return;
+        setLoadError(null);
+        setScheduleData(data.scheduleData);
+        setAttendanceData(data.attendanceData);
+        setTasks(data.tasks);
+        setEvents(data.events);
+      } catch (err) {
+        console.error("Error loading home data:", err);
+        if (active) {
+          setLoadError("Unable to load latest data from server.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
-    loadHomeData();
+    reloadHomeData();
     aiBrief.refresh?.();
   };
 
@@ -511,7 +546,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
               {loadError}
             </Text>
-            <TouchableOpacity onPress={loadHomeData}>
+            <TouchableOpacity onPress={reloadHomeData}>
               <Text
                 style={{
                   color: "#dc2626",

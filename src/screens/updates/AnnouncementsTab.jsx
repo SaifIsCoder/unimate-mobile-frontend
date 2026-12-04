@@ -23,7 +23,7 @@ const TYPE_FILTERS = ["All", "important", "event", "general"];
 const SCOPE_FILTERS = ["All", "class", "department"];
 
 
-const AnnouncementCard = React.memo(({ item }) => {
+const AnnouncementCard = React.memo(function AnnouncementCard({ item }) {
   const cfg = TYPE_CONFIG[item.type] || TYPE_CONFIG.general;
   const scopeCfg = SCOPE_CONFIG[item.scope] || SCOPE_CONFIG.department;
   return (

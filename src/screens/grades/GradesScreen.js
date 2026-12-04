@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -16,7 +16,7 @@ import { AIBriefCard } from "../../components/ui";
 import { useAIBrief } from "../../hooks/useAIBrief";
 import { getMyGradesSummary } from "../../services/gradeService";
 import { getMyCourseEnrollments } from "../../services/studentService";
-import { styles, COLORS, RADIUS, FONT } from "./GradesScreen.styles";
+import { styles, COLORS, RADIUS } from "./GradesScreen.styles";
 
 // ── PROGRESS BAR ──────────────────────────────────────────
 const ProgressBar = ({ progress, colors }) => (
@@ -232,6 +232,14 @@ const CourseCard = ({ item }) => {
   );
 };
 
+const loadGradesData = async () => {
+  const [gradesRes, enrollRes] = await Promise.all([
+    getMyGradesSummary().catch(() => ({ courses: [] })),
+    getMyCourseEnrollments().catch(() => []),
+  ]);
+  return { gradesRes, enrollRes };
+};
+
 export default function GradesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const aiBrief = useAIBrief("grades");
@@ -242,14 +250,38 @@ export default function GradesScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
-  const fetchGrades = useCallback(async () => {
-    try {
-      setErrorMsg(null);
-      const [gradesRes, enrollRes] = await Promise.all([
-        getMyGradesSummary().catch(() => ({ courses: [] })),
-        getMyCourseEnrollments().catch(() => []),
-      ]);
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      try {
+        const { gradesRes, enrollRes } = await loadGradesData();
+        if (!active) return;
+        setErrorMsg(null);
+        setSummary(gradesRes);
+        setEnrollments(enrollRes);
+      } catch (err) {
+        console.error("Failed to load grades:", err);
+        if (active) {
+          setErrorMsg("Unable to retrieve grades and academic records.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    };
+    run();
+    return () => {
+      active = false;
+    };
+  }, []);
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setErrorMsg(null);
+    try {
+      const { gradesRes, enrollRes } = await loadGradesData();
       setSummary(gradesRes);
       setEnrollments(enrollRes);
     } catch (err) {
@@ -259,15 +291,6 @@ export default function GradesScreen({ navigation }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    fetchGrades();
-  }, [fetchGrades]);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchGrades();
     aiBrief.refresh?.();
   };
 
