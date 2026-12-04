@@ -1,5 +1,5 @@
 // components/UserDrawer.js
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -19,8 +19,8 @@ const { width } = Dimensions.get("window");
 // drawer is wired in; using the app icon as a safe placeholder for now.
 const defaultAvatar = require("../../../assets/images/icon.png");
 export default function UserDrawer({ visible, onClose }) {
-  const slideAnim = useRef(new Animated.Value(width)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [slideAnim] = useState(() => new Animated.Value(width));
+  const [fadeAnim] = useState(() => new Animated.Value(0));
   const navigation = useNavigation();
   const { user, logout } = useUser();
 
@@ -52,7 +52,7 @@ export default function UserDrawer({ visible, onClose }) {
         }),
       ]).start();
     }
-  }, [visible]);
+  }, [visible, fadeAnim, slideAnim]);
 
   const handleLogout = async () => {
     try {
@@ -86,10 +86,10 @@ export default function UserDrawer({ visible, onClose }) {
         {/* Header */}
         <View style={styles.header}>
           <Image
-            source={user?.profile?.avatarUrl ? { uri: user.profile.avatarUrl } : defaultAvatar}
+            source={user?.avatar_url || user?.avatarUrl ? { uri: user.avatar_url || user.avatarUrl } : defaultAvatar}
             style={styles.avatar}
           />
-          <Text style={styles.username}>{user?.profile?.fullName || "Student"}</Text>
+          <Text style={styles.username}>{user?.name || "Student"}</Text>
           <Text style={styles.email}>{user?.email || "student@campus.edu"}</Text>
         </View>
 

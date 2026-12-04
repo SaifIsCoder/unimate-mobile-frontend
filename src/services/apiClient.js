@@ -85,9 +85,25 @@ const isSessionTimedOut = async () => {
   }
 };
 
+const extractErrorMessage = (payload) => {
+  if (!payload) return "Request failed";
+  if (typeof payload.message === "string") return payload.message;
+  if (typeof payload.error === "string") return payload.error;
+  if (typeof payload.error?.message === "string") return payload.error.message;
+  if (typeof payload.details === "string") return payload.details;
+  if (Array.isArray(payload.details) && payload.details.length > 0) {
+    return payload.details.map((d) => d.message || d).join(", ");
+  }
+  return "Request failed";
+};
+
 export class ApiError extends Error {
   constructor(message, status, payload) {
-    super(message);
+    const resolvedMessage =
+      typeof message === "string"
+        ? message
+        : extractErrorMessage(payload || message);
+    super(resolvedMessage);
     this.name = "ApiError";
     this.status = status;
     this.payload = payload;
@@ -236,7 +252,7 @@ const handleResponse = async (response) => {
   const payload = await safeParseJson(response);
 
   if (!response.ok) {
-    const message = payload?.message || payload?.error || "Request failed";
+    const message = extractErrorMessage(payload);
     throw new ApiError(message, response.status, payload);
   }
 

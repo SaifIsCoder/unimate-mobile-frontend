@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useUser } from "../../context/UserContext";
+import { setUserPassword } from "../../services/authService";
 
 import Header from "../../components/layout/Header";
 import Background from "../../components/layout/Background";
@@ -206,16 +207,12 @@ export default function SetPasswordScreen({ navigation }) {
     setLoading(true);
     setErrorMsg("");
     try {
-      await AsyncStorage.setItem("has_set_password", "true");
-      await AsyncStorage.setItem("mock_user_password", newPassword);
-      // Simulate saving delay
-      setTimeout(async () => {
-        setLoading(false);
-        await logout(); // This will log the user out and bounce them back to login!
-      }, 1200);
+      await setUserPassword(newPassword);
+      setLoading(false);
+      await logout();
     } catch (err) {
       setLoading(false);
-      setErrorMsg("Failed to save password. Please try again.");
+      setErrorMsg(err?.message || "Failed to save password. Please try again.");
     }
   };
 

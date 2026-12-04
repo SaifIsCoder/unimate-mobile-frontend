@@ -2,12 +2,13 @@
 // Displays all notifications grouped by priority.
 // Reads from NotificationContext — CRITICAL → HIGH → MEDIUM → LOW.
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   FlatList,
+  RefreshControl,
 } from 'react-native';
 import { COLORS, FONT } from '../theme';
 import { Avatar } from '../components/ui';
@@ -15,6 +16,7 @@ import { BackButton } from '../components/common';
 import { styles } from './NotificationsScreen.styles';
 import { getRelativeTime } from '../utils/format';
 import { useNotifications } from '../context/NotificationContext';
+import { useUser } from '../context/UserContext';
 import {
   PRIORITY_CONFIG,
   ENTITY_ICON_MAP,
@@ -134,8 +136,20 @@ export default function NotificationsScreen({ navigation }) {
     markAllRead,
     markAllSeen,
     markAsRead,
+    fetchNotifications,
   } = useNotifications();
+  const { user } = useUser();
   const insets = useSafeAreaInsets();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchNotifications?.();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchNotifications]);
 
   // Mark all as seen (clears isNew dot on bell) when screen opens
   useEffect(() => {
@@ -194,7 +208,10 @@ export default function NotificationsScreen({ navigation }) {
             </View>
           )}
           <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
-            <Avatar label="S" size={36} />
+            <Avatar
+              label={(user?.name?.trim()?.charAt(0) || user?.email?.trim()?.charAt(0) || "U").toUpperCase()}
+              size={36}
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -207,6 +224,13 @@ export default function NotificationsScreen({ navigation }) {
         maxToRenderPerBatch={10}
         windowSize={9}
         removeClippedSubviews
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.primary]}
+          />
+        }
         renderItem={({ item }) =>
           item.type === 'header' ? (
             <PriorityHeader priority={item.priority} />

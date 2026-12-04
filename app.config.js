@@ -2,6 +2,7 @@ require('dotenv').config();
 
 module.exports = {
   expo: {
+    owner: "saif.dev",
     scheme: "unimate",
     name: "uniMate",
     slug: "unimate",
@@ -15,7 +16,7 @@ module.exports = {
       backgroundColor: "#ffffff"
     },
     updates: {
-      url: "https://u.expo.dev/29a82f6e-bf38-4d3a-8352-219df914953d"
+      url: "https://u.expo.dev/90ef3ea7-20b4-448d-94d3-f20d50cb7b3d"
     },
     ios: {
       supportsTablet: true,
@@ -30,7 +31,8 @@ module.exports = {
         backgroundColor: "#ffffff"
       },
       edgeToEdgeEnabled: true,
-      runtimeVersion: "1.0.0"
+      runtimeVersion: "1.0.0",
+      usesCleartextTraffic: true
     },
     web: {
       favicon: "./assets/favicon.png"
@@ -39,8 +41,12 @@ module.exports = {
       supabaseUrl: process.env.SUPABASE_URL,
       supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
       eas: {
-        projectId: "29a82f6e-bf38-4d3a-8352-219df914953d"
+        projectId: "90ef3ea7-20b4-448d-94d3-f20d50cb7b3d"
       }
-    }
+    },
+    plugins: [
+      "expo-secure-store",
+      "expo-status-bar"
+    ]
   }
 };

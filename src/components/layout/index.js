@@ -3,7 +3,6 @@
 
 export { default as Header } from './Header';
 export { default as Background } from './Background';
-export { StatusBarRow } from './StatusBarRow';
 export { ScreenScaffold } from './ScreenScaffold';
 // NOTE: UserDrawer is intentionally not re-exported here — it is not currently
 // wired into any screen and references an avatar asset that must be added before

@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   Modal,
-  Dimensions,
   ScrollView,
   ActivityIndicator,
   TouchableWithoutFeedback,
@@ -12,18 +11,23 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { MaterialIcons } from "@expo/vector-icons";
-import { COLORS, RADIUS, FONT } from "../../theme";
+import { COLORS } from "../../theme";
 import { Avatar } from "../ui/Avatar";
 import NotificationBell from "../common/NotificationBell";
 import { getAICopilotInsight } from "../../services/aiService";
+import { useUser } from "../../context/UserContext";
+import { useNotifications } from "../../context/NotificationContext";
 import { styles } from "./Header.styles";
 
-const { height } = Dimensions.get("window");
-
+// Header component
 export default function Header({ title, showBack = false, onBack }) {
   const navigation = useNavigation();
+  const { user } = useUser();
+  const { unreadCount } = useNotifications();
   const [aiModalVisible, setAiModalVisible] = useState(false);
   const [selectedChip, setSelectedChip] = useState("general");
+
+  const userInitial = (user?.name?.trim()?.charAt(0) || user?.email?.trim()?.charAt(0) || "U").toUpperCase();
 
   const handleBack = () => (onBack ? onBack() : navigation.goBack());
 
@@ -36,7 +40,9 @@ export default function Header({ title, showBack = false, onBack }) {
     if (!aiModalVisible) return;
 
     let active = true;
-    setInsightLoading(true);
+    Promise.resolve().then(() => {
+      if (active) setInsightLoading(true);
+    });
 
     getAICopilotInsight(selectedChip)
       .then((insight) => {
@@ -68,7 +74,7 @@ export default function Header({ title, showBack = false, onBack }) {
             onPress={() => navigation.navigate("Profile")}
             activeOpacity={0.8}
           >
-            <Avatar label="S" size={38} />
+            <Avatar label={userInitial} size={38} showDot={unreadCount > 0} />
           </TouchableOpacity>
         )}
         <Text

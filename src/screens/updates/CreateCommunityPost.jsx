@@ -7,49 +7,110 @@ import {
   ScrollView,
   ActivityIndicator,
   Image,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import AchievementSelector from "../../components/community/AchievementSelector";
 import PostPreview from "../../components/community/PostPreview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Background from "../../components/layout/Background";
 import { BackButton } from "../../components/common";
+import { useUser } from "../../context/UserContext";
+import { createCommunityPost } from "../../services/communityService";
+import { uploadImage } from "../../services/uploadService";
 import { styles } from "./CreateCommunityPost.styles";
 
 const MAX_TITLE = 100;
 const MAX_BODY = 500;
 
-const USER = {
-  name: "Saif",
-  role: "BSIT",
-  semester: "Semester 6",
-};
-
 export default function CreateCommunityPost({ navigation }) {
-  const [type, setType] = useState(null);
+  const { user } = useUser();
+  const [type, setType] = useState("custom");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState(null);
   const insets = useSafeAreaInsets();
 
+  const previewUser = useMemo(
+    () => ({
+      name: user?.name || "Student",
+      role: user?.department || user?.program || "Student",
+      semester: user?.semester ? `Semester ${user.semester}` : "",
+    }),
+    [user],
+  );
+
   const isValid = useMemo(() => {
     return title.trim().length > 0 && body.trim().length > 0;
   }, [title, body]);
 
+  const handlePickImage = async () => {
+    try {
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Required",
+          "Please grant camera roll access to attach an image to your post.",
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions?.Images || "images",
+        allowsEditing: true,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setImage(result.assets[0].uri);
+      }
+    } catch (err) {
+      console.error("Failed to pick image:", err);
+      Alert.alert("Error", "Could not select the image from your gallery.");
+    }
+  };
+
   const handleSubmit = async () => {
-    if (!isValid) return;
+    if (!isValid || loading) return;
 
     try {
       setLoading(true);
 
-      // simulate API
-      await new Promise((res) => setTimeout(res, 1500));
+      let uploadedUrl = null;
+      if (image) {
+        try {
+          uploadedUrl = await uploadImage(image);
+        } catch (uploadErr) {
+          Alert.alert(
+            "Upload Error",
+            "Failed to upload the attached photo. Please check your connection and try again.",
+          );
+          setLoading(false);
+          return;
+        }
+      }
 
-      // success
-      navigation.goBack();
+      await createCommunityPost({
+        title: title.trim(),
+        content: body.trim(),
+        type: type || "custom",
+        image_url: uploadedUrl,
+      });
+
+      Alert.alert(
+        "Post Shared",
+        "Your achievement has been posted to your department community!",
+        [{ text: "OK", onPress: () => navigation.goBack() }],
+      );
     } catch (e) {
-      // TODO: surface a user-facing error once the create-post API is wired
+      console.error("Create post error:", e);
+      Alert.alert(
+        "Publication Failed",
+        e?.message || "An unexpected error occurred while creating your post.",
+      );
     } finally {
       setLoading(false);
     }
@@ -106,13 +167,7 @@ export default function CreateCommunityPost({ navigation }) {
 
         {/* IMAGE */}
         <Text style={styles.label}>Attachment</Text>
-        <Pressable
-          style={styles.imageBtn}
-          onPress={() => {
-            // Placeholder: In a real app, use expo-image-picker
-            setImage("https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1470&auto=format&fit=crop");
-          }}
-        >
+        <Pressable style={styles.imageBtn} onPress={handlePickImage}>
           {image ? (
             <View style={styles.imagePreviewContainer}>
               <Image source={{ uri: image }} style={styles.imagePreview} />
@@ -133,16 +188,25 @@ export default function CreateCommunityPost({ navigation }) {
 
         {/* PREVIEW */}
         <Text style={styles.label}>Preview</Text>
-        <PostPreview type={type} title={title} body={body} user={USER} />
+        <PostPreview
+          type={type}
+          title={title}
+          body={body}
+          user={previewUser}
+        />
 
         {/* ACTIONS */}
         <View style={styles.actions}>
-          <Pressable style={styles.cancel} onPress={() => navigation.goBack()}>
+          <Pressable
+            style={styles.cancel}
+            onPress={() => navigation.goBack()}
+            disabled={loading}
+          >
             <Text style={styles.cancelText}>Cancel</Text>
           </Pressable>
 
           <Pressable
-            style={[styles.post, !isValid && { opacity: 0.5 }]}
+            style={[styles.post, (!isValid || loading) && { opacity: 0.5 }]}
             disabled={!isValid || loading}
             onPress={handleSubmit}
           >
@@ -157,4 +221,3 @@ export default function CreateCommunityPost({ navigation }) {
     </View>
   );
 }
-

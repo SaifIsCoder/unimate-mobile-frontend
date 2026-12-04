@@ -10,7 +10,11 @@ import {
   safeEntityType,
   PRIORITY_ORDER,
 } from '../constants/notificationConstants';
-import { MOCK_NOTIFICATIONS } from '../data/mockData';
+import {
+  getMyNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+} from '../services/notificationService';
 
 const NotificationContext = createContext();
 
@@ -38,32 +42,49 @@ const buildNotification = (payload) => ({
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
 
-  React.useEffect(() => {
-    const fetchNotifications = async () => {
-      try {
-        const { getMyNotifications } = require('../services/notificationService');
-        const res = await getMyNotifications();
-        
-        const mapped = res.map(n => ({
-          id: String(n.id),
-          title: n.title,
-          body: n.content || n.message || '',
-          type: n.type || 'info',
-          priority: n.priority ? n.priority.toUpperCase() : 'MEDIUM',
-          entityType: n.entity_type || 'system',
-          entityId: String(n.entity_id || ''),
-          isRead: Boolean(n.is_read),
-          isNew: !Boolean(n.is_read),
-          createdAt: n.created_at || new Date().toISOString(),
-        }));
-        
-        setNotifications(mapped);
-      } catch (err) {
-        console.error('Failed to fetch notifications:', err);
-      }
-    };
-    fetchNotifications();
+  const syncNotifications = useCallback((data) => {
+    const mapped = (data || []).map((n) => ({
+      id: String(n.id),
+      title: n.title,
+      body: n.content || n.message || '',
+      type: n.type || 'info',
+      priority: n.priority ? n.priority.toUpperCase() : 'MEDIUM',
+      entityType: n.entity_type || 'system',
+      entityId: String(n.entity_id || ''),
+      isRead: Boolean(n.is_read),
+      isNew: !Boolean(n.is_read),
+      createdAt: n.created_at || new Date().toISOString(),
+    }));
+    setNotifications(mapped);
   }, []);
+
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const res = await getMyNotifications();
+      syncNotifications(res);
+    } catch (err) {
+      console.error('Failed to fetch notifications:', err);
+    }
+  }, [syncNotifications]);
+
+  React.useEffect(() => {
+    let isCancelled = false;
+    getMyNotifications()
+      .then((res) => {
+        if (!isCancelled) {
+          syncNotifications(res);
+        }
+      })
+      .catch((err) => {
+        if (!isCancelled) {
+          console.error('Failed to fetch notifications:', err);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [syncNotifications]);
 
   // ── Computed values ────────────────────────────────────────────────────────
   const unreadCount = useMemo(
@@ -104,7 +125,6 @@ export function NotificationProvider({ children }) {
       prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
     );
     try {
-      const { markNotificationRead } = require('../services/notificationService');
       await markNotificationRead(id);
     } catch (err) {
       console.error('Failed to mark notification as read:', err);
@@ -112,8 +132,13 @@ export function NotificationProvider({ children }) {
   }, []);
 
   // ── Mark all as read ───────────────────────────────────────────────────────
-  const markAllRead = useCallback(() => {
+  const markAllRead = useCallback(async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    try {
+      await markAllNotificationsRead();
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
+    }
   }, []);
 
   // ── Mark all as seen (clear isNew — called when Notifications screen opens)
@@ -164,6 +189,8 @@ export function NotificationProvider({ children }) {
       markAllSeen,
       getByEntity,
       hasUnreadForEntity,
+      fetchNotifications,
+      refetchNotifications: fetchNotifications,
     }),
     [
       sortedNotifications,
@@ -175,6 +202,7 @@ export function NotificationProvider({ children }) {
       markAllSeen,
       getByEntity,
       hasUnreadForEntity,
+      fetchNotifications,
     ]
   );
 

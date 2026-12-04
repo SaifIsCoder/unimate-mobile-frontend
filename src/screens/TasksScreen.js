@@ -1,22 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import Svg, { Circle } from "react-native-svg";
 import { COLORS } from "../theme";
 import Header from "../components/layout/Header";
-
 import { useNotifications } from "../context/NotificationContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Background from "../components/layout/Background";
 import { AIBriefCard } from "../components/ui";
 import { useAIBrief } from "../hooks/useAIBrief";
+import { listMyAssignments } from "../services/taskService";
 import { styles } from "./TasksScreen.styles";
-const FILTERS = ["All", "Pending", "Done", "Overdue"];
+
+const FILTERS = ["All", "Pending", "Submitted", "Graded", "Overdue"];
 
 const STATUS_CFG = {
   pending: {
@@ -24,6 +27,24 @@ const STATUS_CFG = {
     text: "#1d4ed8",
     label: "Pending",
     bar: "#3b82f6",
+  },
+  upcoming: {
+    bg: "#eff6ff",
+    text: "#1d4ed8",
+    label: "Upcoming",
+    bar: "#3b82f6",
+  },
+  submitted: {
+    bg: "#f5f3ff",
+    text: "#6d28d9",
+    label: "Submitted",
+    bar: "#8b5cf6",
+  },
+  graded: {
+    bg: "#f0fdf4",
+    text: "#15803d",
+    label: "Graded",
+    bar: "#22c55e",
   },
   done: {
     bg: "#f0fdf4",
@@ -44,7 +65,7 @@ const CircularProgress = ({ progress, color }) => {
   const strokeWidth = 3;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const dash = (progress / 100) * circumference;
+  const dash = ((progress || 0) / 100) * circumference;
 
   return (
     <View style={styles.progressWrap}>
@@ -88,7 +109,9 @@ const FilterPills = ({ active, setActive }) => (
         activeOpacity={0.75}
         style={[styles.pill, active === filter && styles.pillActive]}
       >
-        <Text style={[styles.pillText, active === filter && styles.pillTextActive]}>
+        <Text
+          style={[styles.pillText, active === filter && styles.pillTextActive]}
+        >
           {filter}
         </Text>
       </TouchableOpacity>
@@ -97,16 +120,18 @@ const FilterPills = ({ active, setActive }) => (
 );
 
 const PriorityCard = ({ task }) => (
-  <View style={[styles.priorityCard]}>
+  <View style={styles.priorityCard}>
     <View style={styles.priorityTopRow}>
       <View style={[styles.priorityBadge, { backgroundColor: task.badgeBg }]}>
         <Text style={[styles.priorityBadgeText, { color: task.badgeText }]}>
-          {task.priority}
+          {String(task.priority).toUpperCase()}
         </Text>
       </View>
       <View style={styles.priorityDiffRow}>
         <MaterialIcons name="bolt" size={12} color="#464554" />
-        <Text style={styles.priorityDiffText}>Difficulty: {task.difficulty}</Text>
+        <Text style={styles.priorityDiffText}>
+          Difficulty: {task.difficulty || "Standard"}
+        </Text>
       </View>
     </View>
 
@@ -123,23 +148,11 @@ const PriorityCard = ({ task }) => (
   </View>
 );
 
-const CompletedCard = ({ item }) => (
-  <View style={styles.completedCard}>
-    <View style={styles.completedIconBox}>
-      <MaterialIcons name="task-alt" size={24} color="#5b21b6" />
-    </View>
-    <View style={{ flex: 1 }}>
-      <Text style={styles.completedTitle}>{item.title}</Text>
-      <Text style={styles.completedMeta}>{item.meta}</Text>
-    </View>
-    <TouchableOpacity style={styles.completedChevron}>
-      <MaterialIcons name="chevron-right" size={20} color={COLORS.textSecondary} />
-    </TouchableOpacity>
-  </View>
-);
-
 const TaskCard = ({ item, hasUpdate }) => {
-  const cfg = STATUS_CFG[item.status] || STATUS_CFG.pending;
+  const statusKey = item.isGraded
+    ? "graded"
+    : item.status || (item.submittedAt ? "submitted" : "pending");
+  const cfg = STATUS_CFG[statusKey] || STATUS_CFG.pending;
 
   return (
     <View style={[styles.taskCard, { borderLeftColor: cfg.bar }]}>
@@ -150,7 +163,9 @@ const TaskCard = ({ item, hasUpdate }) => {
           {item.title}
         </Text>
         <View style={[styles.taskBadge, { backgroundColor: cfg.bg }]}>
-          <Text style={[styles.taskBadgeText, { color: cfg.text }]}>{cfg.label}</Text>
+          <Text style={[styles.taskBadgeText, { color: cfg.text }]}>
+            {cfg.label}
+          </Text>
         </View>
       </View>
 
@@ -158,20 +173,45 @@ const TaskCard = ({ item, hasUpdate }) => {
         <MaterialIcons name="description" size={14} color="#767586" />
         <Text style={styles.taskMeta}>{item.course}</Text>
       </View>
+
       <View style={styles.taskMetaRow}>
         <MaterialIcons name="calendar-month" size={14} color="#767586" />
-        <Text style={styles.taskMeta}>{item.due}</Text>
+        <Text style={styles.taskMeta}>Due: {item.due}</Text>
       </View>
 
       <View style={styles.taskFooter}>
         {item.isGraded ? (
-          <Text style={styles.taskGraded}>
-            Graded: <Text style={styles.taskMarks}>{item.marks}</Text>
+          <View>
+            <Text style={styles.taskGraded}>
+              Grade / Marks:{" "}
+              <Text style={styles.taskMarks}>
+                {item.marks} / {item.maxMarks || 100}
+              </Text>
+            </Text>
+            {item.feedback ? (
+              <Text style={{ fontSize: 11, color: "#4B5563", marginTop: 2 }}>
+                Feedback: {item.feedback}
+              </Text>
+            ) : null}
+          </View>
+        ) : item.submittedAt ? (
+          <Text style={{ fontSize: 11, color: "#6D28D9", fontWeight: "600" }}>
+            Submitted on {new Date(item.submittedAt).toLocaleDateString()}
           </Text>
         ) : item.status === "done" ? (
           <Text style={styles.taskDone}>Completed</Text>
+        ) : item.status === "overdue" ? (
+          <Text style={{ fontSize: 11, color: "#DC2626", fontWeight: "700" }}>
+            Past Due Date
+          </Text>
         ) : (
-          <Text style={styles.taskPending}>Awaiting update</Text>
+          <Text style={styles.taskPending}>Awaiting submission</Text>
+        )}
+
+        {item.progress !== undefined && (
+          <Text style={{ fontSize: 11, color: "#6B7280" }}>
+            Progress: {item.progress}%
+          </Text>
         )}
       </View>
     </View>
@@ -186,88 +226,147 @@ export default function TasksScreen() {
 
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
 
-  React.useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        const { listMyAssignments } = require("../services/taskService");
-        const res = await listMyAssignments();
-        
-        // Map backend to UI schema
-        const mapped = res.map(a => {
-          let accent = "#3b82f6";
-          let badgeBg = "#eff6ff";
-          let badgeText = "#1d4ed8";
-          
-          if (a.priority === "high" || a.priority === "critical") {
-            accent = "#dc2626";
-            badgeBg = "#ffdad6";
-            badgeText = "#93000a";
-          } else if (a.priority === "medium") {
-            accent = "#6063ee";
-            badgeBg = "#e5dcf4";
-            badgeText = "#666073";
-          }
-          
-          return {
-            id: String(a.id),
-            title: a.title,
-            course: a.subject, // Map to what TaskCard expects
-            subject: a.subject, // Map to what PriorityCard expects
-            due: new Date(a.due).toLocaleDateString(),
-            progress: a.progress || 0,
-            difficulty: a.difficulty,
-            priority: a.priority,
-            status: a.status,
-            isGraded: a.isGraded,
-            marks: a.marks,
-            accentColor: accent,
-            badgeBg,
-            badgeText,
-            progressColor: accent,
-          };
-        });
-        
-        setAssignments(mapped);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTasks();
+  const fetchTasks = useCallback(async () => {
+    try {
+      setErrorMsg(null);
+      const res = await listMyAssignments();
+
+      const mapped = (res || []).map((a) => {
+        let accent = "#3b82f6";
+        let badgeBg = "#eff6ff";
+        let badgeText = "#1d4ed8";
+
+        const priorityLower = String(a.priority || "").toLowerCase();
+        if (priorityLower === "high" || priorityLower === "critical") {
+          accent = "#dc2626";
+          badgeBg = "#ffdad6";
+          badgeText = "#93000a";
+        } else if (priorityLower === "medium") {
+          accent = "#6063ee";
+          badgeBg = "#e5dcf4";
+          badgeText = "#666073";
+        }
+
+        const dueFormatted = a.due
+          ? new Date(a.due).toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : "No deadline";
+
+        return {
+          id: String(a.id),
+          title: a.title,
+          course: a.subject || "Course",
+          subject: a.subject || "Course",
+          due: dueFormatted,
+          progress: Number(a.progress || 0),
+          difficulty: a.difficulty,
+          priority: a.priority || "Medium",
+          status: a.status || "pending",
+          isGraded: Boolean(a.isGraded || a.is_graded),
+          marks: a.marks !== null && a.marks !== undefined ? a.marks : null,
+          maxMarks: a.maxMarks || a.max_marks || 100,
+          submittedAt: a.submittedAt || a.submitted_at,
+          feedback: a.feedback,
+          accentColor: accent,
+          badgeBg,
+          badgeText,
+          progressColor: accent,
+        };
+      });
+
+      setAssignments(mapped);
+    } catch (err) {
+      console.error("Failed to load assignments:", err);
+      setErrorMsg("Unable to retrieve tasks from server.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchTasks();
+    aiBrief.refresh?.();
+  };
 
   const filtered = assignments.filter((task) => {
     if (activeFilter === "All") return true;
+    if (activeFilter === "Pending")
+      return task.status === "pending" || task.status === "upcoming";
+    if (activeFilter === "Submitted")
+      return Boolean(task.submittedAt) || task.status === "submitted";
+    if (activeFilter === "Graded") return task.isGraded;
+    if (activeFilter === "Overdue") return task.status === "overdue";
     return task.status === activeFilter.toLowerCase();
   });
 
-  const priorityTasks = assignments.filter(t => t.priority === "high" || t.priority === "critical" || t.priority === "High" || t.priority === "Critical");
-  const showStandardList = activeFilter !== "All";
-
-  if (loading) {
-    return (
-      <View style={[styles.screen, { paddingTop: insets.top }]}>
-        <Background />
-        <Header title="Tasks" />
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          <Text style={{ color: COLORS.textSecondary }}>Loading tasks...</Text>
-        </View>
-      </View>
-    );
-  }
+  const priorityTasks = assignments.filter(
+    (t) =>
+      String(t.priority).toLowerCase() === "high" ||
+      String(t.priority).toLowerCase() === "critical"
+  );
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <Background />
-      <Header title="Tasks" />
+      <Header title="Assignments &amp; Tasks" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 25 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.primary]}
+          />
+        }
       >
         <FilterPills active={activeFilter} setActive={setActiveFilter} />
+
+        {errorMsg && (
+          <View
+            style={{
+              marginHorizontal: 16,
+              marginTop: 10,
+              padding: 10,
+              backgroundColor: "#fef2f2",
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: "#fecaca",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
+              {errorMsg}
+            </Text>
+            <TouchableOpacity onPress={onRefresh}>
+              <Text
+                style={{
+                  color: "#dc2626",
+                  fontWeight: "700",
+                  fontSize: 12,
+                  marginLeft: 8,
+                }}
+              >
+                Retry
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {activeFilter === "All" && (
           <View style={styles.briefWrap}>
@@ -280,46 +379,71 @@ export default function TasksScreen() {
           </View>
         )}
 
+        {/* Priority Section for high/critical tasks when on All filter */}
         {activeFilter === "All" && priorityTasks.length > 0 && (
           <View style={styles.prioritySection}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>AI Task Prioritization</Text>
+              <MaterialIcons name="bolt" size={18} color="#D97706" />
+              <Text style={styles.sectionTitle}>High Priority Items</Text>
             </View>
             <View style={styles.priorityGrid}>
               {priorityTasks.map((task) => (
-                <PriorityCard key={task.id} task={task} />
+                <PriorityCard key={`prio-${task.id}`} task={task} />
               ))}
             </View>
           </View>
         )}
 
-        {showStandardList && (
-          <View style={{ paddingTop: 8 }}>
-            {filtered.length === 0 ? (
-              <View style={styles.emptyState}>
-                <MaterialIcons
-                  name="celebration"
-                  size={28}
-                  color={COLORS.textTertiary}
-                />
-                <Text style={styles.emptyText}>No tasks here</Text>
-              </View>
-            ) : (
-              filtered.map((item) => (
-                <TaskCard
-                  key={item.id}
-                  item={item}
-                  hasUpdate={hasUnreadForEntity?.("task", item.id)}
-                />
-              ))
-            )}
+        {/* Section title for assignment list */}
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            paddingHorizontal: 16,
+            marginTop: 20,
+            marginBottom: 8,
+          }}
+        >
+          <Text style={styles.sectionTitle}>
+            {activeFilter === "All"
+              ? "All Assignments"
+              : `${activeFilter} Assignments`}
+          </Text>
+          <Text
+            style={{
+              fontSize: 12,
+              fontWeight: "600",
+              color: COLORS.textSecondary,
+            }}
+          >
+            {filtered.length} {filtered.length === 1 ? "task" : "tasks"}
+          </Text>
+        </View>
+
+        {loading ? (
+          <View style={{ paddingVertical: 40, alignItems: "center" }}>
+            <ActivityIndicator size="large" color={COLORS.primary} />
+            <Text style={{ color: COLORS.textSecondary, marginTop: 10 }}>
+              Loading assignments...
+            </Text>
           </View>
-        )}
-        
-        {/* If All filter is selected and there are no priority tasks, we should still show the normal tasks list */}
-        {activeFilter === "All" && assignments.length > 0 && priorityTasks.length === 0 && (
-          <View style={{ paddingTop: 8 }}>
-            {assignments.map((item) => (
+        ) : filtered.length === 0 ? (
+          <View style={styles.emptyState}>
+            <MaterialIcons
+              name="celebration"
+              size={36}
+              color={COLORS.textTertiary}
+            />
+            <Text style={styles.emptyText}>
+              {activeFilter === "All"
+                ? "No assignments currently assigned."
+                : `No ${activeFilter.toLowerCase()} assignments found.`}
+            </Text>
+          </View>
+        ) : (
+          <View style={{ paddingTop: 4 }}>
+            {filtered.map((item) => (
               <TaskCard
                 key={item.id}
                 item={item}
@@ -332,4 +456,3 @@ export default function TasksScreen() {
     </View>
   );
 }
-

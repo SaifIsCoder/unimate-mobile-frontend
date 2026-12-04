@@ -5,9 +5,9 @@ import { MaterialIcons } from "@expo/vector-icons";
 const TYPES = [
   { id: "internship", label: "Internship", icon: "work" },
   { id: "competition", label: "Competition", icon: "emoji-events" },
-  { id: "gpa", label: "GPA", icon: "star" },
-  { id: "project", label: "Project", icon: "rocket-launch" },
-  { id: "cert", label: "Certification", icon: "workspace-premium" },
+  { id: "gpa_milestone", label: "GPA Milestone", icon: "star" },
+  { id: "project_completion", label: "Project", icon: "rocket-launch" },
+  { id: "certification", label: "Certification", icon: "workspace-premium" },
   { id: "custom", label: "Custom", icon: "track-changes" },
 ];
 

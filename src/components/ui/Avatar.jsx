@@ -5,12 +5,12 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { COLORS, FONT } from '../../theme';
 
-export const Avatar = ({ label = 'S', size = 36 }) => (
+export const Avatar = ({ label = 'U', size = 36, showDot = false }) => (
   <View
     style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}
   >
     <Text style={[styles.avatarText, { fontSize: size * 0.38 }]}>{label}</Text>
-    <View style={styles.notifDot} />
+    {showDot && <View style={styles.notifDot} />}
   </View>
 );
 

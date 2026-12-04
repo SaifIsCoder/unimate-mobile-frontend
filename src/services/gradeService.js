@@ -15,7 +15,10 @@ const buildQuery = (params) => {
 
 export const getMyGrades = async (params = { page: 1, limit: 50 }) => {
   const res = await apiRequest(API_ENDPOINTS.GRADES.MY + buildQuery(params));
-  return Array.isArray(res?.data) ? res.data : [];
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.courses)) return res.data.courses;
+  if (Array.isArray(res?.data?.data)) return res.data.data;
+  return [];
 };
 
 export const getMyGradesSummary = async () => {
@@ -24,7 +27,8 @@ export const getMyGradesSummary = async () => {
 };
 
 export const getMyAllSemesters = async () => {
-  const res = await apiRequest(API_ENDPOINTS.GRADES.MY_ALL_SEMESTERS);
+  const endpoint = API_ENDPOINTS.GRADES.ALL_SEMESTERS || API_ENDPOINTS.GRADES.MY_ALL_SEMESTERS;
+  const res = await apiRequest(endpoint);
   return res?.data || {};
 };
 

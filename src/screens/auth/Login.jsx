@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Image
+  Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -23,8 +23,11 @@ import { s, C, F } from "./Login.styles";
 // ── LOGO BOX ──────────────────────────────────────────────
 const LogoBox = () => (
   <View style={s.logoBox}>
-    {/* <MaterialIcons name="auto-awesome" size={32} color={C.onPrimary} /> */}
-    <Image source={require("../../../assets/images/splash-screen-icon.png")} style={s.logo} resizeMode="contain" width={100} height={100}/>
+    <Image
+      source={require("../../../assets/images/splash-screen-icon.png")}
+      style={{ width: 100, height: 100 }}
+      resizeMode="contain"
+    />
   </View>
 );
 
@@ -44,12 +47,7 @@ const InputField = ({
   return (
     <View style={s.fieldGroup}>
       <Text style={s.fieldLabel}>{label}</Text>
-      <View
-        style={[
-          s.inputWrapper,
-          focused && s.inputWrapperFocused,
-        ]}
-      >
+      <View style={[s.inputWrapper, focused && s.inputWrapperFocused]}>
         {leftIcon && (
           <MaterialIcons
             name={leftIcon}
@@ -93,9 +91,7 @@ const SignInButton = ({ onPress, loading }) => {
     >
       <Animated.View style={[s.signInBtn, { transform: [{ scale: scaleAnim }] }]}>
         <Text style={s.signInText}>{loading ? "Signing In..." : "Sign In"}</Text>
-        {!loading && (
-          <MaterialIcons name="arrow-forward" size={18} color={C.onPrimary} />
-        )}
+        {!loading && <MaterialIcons name="arrow-forward" size={18} color={C.onPrimary} />}
       </Animated.View>
     </Pressable>
   );
@@ -120,8 +116,8 @@ export default function Login({ navigation }) {
     setLoading(true);
     setErrorMsg("");
     try {
-      const mockUser = await loginUser(email, password, "UOS");
-      await setUser(mockUser);
+      const authUser = await loginUser(email, password, "UOS");
+      await setUser(authUser);
     } catch (err) {
       setErrorMsg(err.message || "Invalid credentials.");
     } finally {
@@ -138,25 +134,23 @@ export default function Login({ navigation }) {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
-          contentContainerStyle={[
-            s.scrollContent,
-            { paddingBottom: 40 + insets.bottom },
-          ]}
+          contentContainerStyle={[s.scrollContent, { paddingBottom: 40 + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {/* ── Branding ── */}
           <View style={s.branding}>
             <LogoBox />
-            <Text style={s.brandName}>uni<Text style={{ color: COLORS.primary, fontWeight: F.extraBold }}>Mate</Text></Text>
+            <Text style={s.brandName}>
+              uni
+              <Text style={{ color: COLORS.primary, fontWeight: F.extraBold }}>Mate</Text>
+            </Text>
             <Text style={s.brandTagline}>Welcome Back, Scholar!</Text>
           </View>
 
           {/* ── Form Card ── */}
           <View style={s.card}>
-            {errorMsg ? (
-              <Text style={s.errorText}>{errorMsg}</Text>
-            ) : null}
+            {errorMsg ? <Text style={s.errorText}>{errorMsg}</Text> : null}
 
             {/* Email */}
             <InputField
@@ -192,10 +186,7 @@ export default function Login({ navigation }) {
             />
 
             {/* Forgot Password — inline with PASSWORD label */}
-            <TouchableOpacity
-              style={s.forgotWrapper}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity style={s.forgotWrapper} activeOpacity={0.7}>
               <Text style={s.forgotText}>Forgot Password?</Text>
             </TouchableOpacity>
 
@@ -221,4 +212,3 @@ export default function Login({ navigation }) {
     </View>
   );
 }
-

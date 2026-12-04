@@ -14,11 +14,19 @@
       "channel": "preview",
       "android": {
         "buildType": "apk" 
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://unimate-backend-ii19.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://unimate-backend-ii19.onrender.com/api/v1"
       }
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://unimate-backend-ii19.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://unimate-backend-ii19.onrender.com/api/v1"
+      }
     }
   },
   "submit": {

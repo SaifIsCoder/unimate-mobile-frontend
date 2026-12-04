@@ -30,4 +30,4 @@ export const getRelativeTime = (dateString) => {
 
 /** First letter of a name, uppercased. Safe for empty/undefined input. */
 export const getInitial = (name) =>
-  (String(name || '').trim().charAt(0) || 'S').toUpperCase();
+  (String(name || '').trim().charAt(0) || 'U').toUpperCase();

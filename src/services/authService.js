@@ -19,10 +19,6 @@ const LOGIN_ATTEMPT_KEY = "login_attempt_meta";
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_LOCK_WINDOW_MS = 15 * 60 * 1000;
 
-// Temporary fixed mock credentials, used until the real API is wired up.
-const DEFAULT_MOCK_EMAIL = "student@university.edu";
-const DEFAULT_MOCK_PASSWORD = "Passw0rd!";
-
 const isPlainObject = (value) =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
@@ -147,7 +143,7 @@ const isPendingActivationError = (error) =>
  * Authenticate user against UniMate API
  */
 /**
- * Authenticate user against UniMate API (Mocked for local simulation)
+ * Authenticate user against UniMate API
  */
 export const loginUser = async (email, password, tenantCode) => {
   const normalizedEmail = normalizeEmail(email);
@@ -176,7 +172,10 @@ export const loginUser = async (email, password, tenantCode) => {
   if (!response.ok) {
     const errorPayload = await response.json().catch(() => ({}));
     throw new ApiError(
-      errorPayload?.message || errorPayload?.error || "Invalid credentials.",
+      errorPayload?.message ||
+        errorPayload?.error?.message ||
+        errorPayload?.error ||
+        "Invalid credentials.",
       response.status,
       errorPayload
     );
@@ -193,7 +192,7 @@ export const loginUser = async (email, password, tenantCode) => {
 };
 
 /**
- * Fetch current user profile (Mocked for local simulation)
+ * Fetch current user profile
  */
 export const getCurrentUser = async () => {
   const token = await getAccessToken();
@@ -209,6 +208,17 @@ export const getCurrentUser = async () => {
   } catch (error) {
     throw new Error("Failed to load user profile from server.");
   }
+};
+
+/**
+ * Set new user password
+ */
+export const setUserPassword = async (newPassword) => {
+  assertPasswordStrength(newPassword);
+  return apiRequest(API_ENDPOINTS.AUTH.SET_PASSWORD, {
+    method: "POST",
+    body: JSON.stringify({ newPassword }),
+  });
 };
 
 /**

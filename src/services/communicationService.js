@@ -16,7 +16,9 @@ const buildQuery = (params) => {
 // ── Announcements ─────────────────────────────────────────────────────────────
 export const listAnnouncements = async (params = { page: 1, limit: 20 }) => {
   const res = await apiRequest(API_ENDPOINTS.ANNOUNCEMENTS.ROOT + buildQuery(params));
-  return Array.isArray(res?.data) ? res.data : [];
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.data)) return res.data.data;
+  return [];
 };
 
 export const markAnnouncementRead = (id) =>
@@ -25,10 +27,14 @@ export const markAnnouncementRead = (id) =>
 // ── Events ────────────────────────────────────────────────────────────────────
 export const listEvents = async (params = { page: 1, limit: 50 }) => {
   const res = await apiRequest(API_ENDPOINTS.EVENTS.ROOT + buildQuery(params));
-  return Array.isArray(res?.data) ? res.data : [];
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.data)) return res.data.data;
+  return [];
 };
 
 export const listUpcomingEvents = async (params = { limit: 5 }) => {
   const res = await apiRequest(API_ENDPOINTS.EVENTS.UPCOMING + buildQuery(params));
-  return Array.isArray(res?.data) ? res.data : [];
+  if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.data?.data)) return res.data.data;
+  return [];
 };

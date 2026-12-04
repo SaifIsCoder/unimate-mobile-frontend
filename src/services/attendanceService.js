@@ -19,6 +19,9 @@ export const getMyAttendance = async (params = { page: 1, limit: 50 }) => {
 };
 
 export const getMyAttendanceHistory = async (offeringId) => {
-  const res = await apiRequest(API_ENDPOINTS.ATTENDANCE.MY + `/${offeringId}`);
+  const url = API_ENDPOINTS.ATTENDANCE.MY_HISTORY
+    ? API_ENDPOINTS.ATTENDANCE.MY_HISTORY(offeringId)
+    : `${API_ENDPOINTS.ATTENDANCE.MY}/history/${offeringId}`;
+  const res = await apiRequest(url);
   return Array.isArray(res?.data) ? res.data : [];
 };

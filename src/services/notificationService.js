@@ -1,7 +1,6 @@
-import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import API_ENDPOINTS from '../config/api';
-import { apiRequest } from './apiClient';
+import { apiRequest, getAccessToken } from './apiClient';
 
 const buildQuery = (params) => {
   if (!params) return "";
@@ -16,40 +15,66 @@ const buildQuery = (params) => {
 };
 
 export const getMyNotifications = async (params = { page: 1, limit: 50 }) => {
-  const res = await apiRequest(API_ENDPOINTS.NOTIFICATIONS.MY + buildQuery(params));
-  return Array.isArray(res?.data) ? res.data : [];
+  const token = await getAccessToken();
+  if (!token) return [];
+
+  try {
+    const res = await apiRequest(API_ENDPOINTS.NOTIFICATIONS.MY + buildQuery(params));
+    return Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    if (error?.status === 401 || error?.status === 403) return [];
+    throw error;
+  }
 };
 
 export const markNotificationRead = (id) =>
   apiRequest(API_ENDPOINTS.NOTIFICATIONS.READ(id), { method: "PATCH" });
 
-// Configure how notifications are handled when app is in foreground
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
-});
+export const markAllNotificationsRead = () =>
+  apiRequest(API_ENDPOINTS.NOTIFICATIONS.READ_ALL, { method: "PATCH" });
+
+// Gracefully handle expo-notifications in Expo Go or runtimes where native modules
+// (like ExpoTopicSubscriptionModule) are not available
+let Notifications = null;
+try {
+  // eslint-disable-next-line global-require
+  Notifications = require('expo-notifications');
+  if (Notifications?.setNotificationHandler) {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+      }),
+    });
+  }
+} catch (error) {
+  // Common when running in Expo Go where native topic subscription or remote notification modules are not bundled
+  console.warn(
+    '[notificationService] expo-notifications native module unavailable in this environment (e.g. Expo Go). Push/local device notifications are disabled:',
+    error?.message
+  );
+}
 
 /**
  * Request notification permissions
  */
 export const requestPermissions = async () => {
+  if (!Notifications?.getPermissionsAsync) return false;
   try {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
-    
+
     if (existingStatus !== 'granted') {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
-    
+
     if (finalStatus !== 'granted') {
       console.log('Notification permissions not granted');
       return false;
     }
-    
+
     return true;
   } catch (error) {
     console.error('Error requesting notification permissions:', error);
@@ -61,6 +86,7 @@ export const requestPermissions = async () => {
  * Schedule a notification
  */
 export const scheduleNotification = async (title, body, data = {}) => {
+  if (!Notifications?.scheduleNotificationAsync) return null;
   try {
     const hasPermission = await requestPermissions();
     if (!hasPermission) {
@@ -69,10 +95,10 @@ export const scheduleNotification = async (title, body, data = {}) => {
     }
 
     // For Android, we need to create a channel
-    if (Platform.OS === 'android') {
+    if (Platform.OS === 'android' && Notifications.setNotificationChannelAsync) {
       await Notifications.setNotificationChannelAsync('default', {
         name: 'default',
-        importance: Notifications.AndroidImportance.MAX,
+        importance: Notifications.AndroidImportance?.MAX || 4,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#FF231F7C',
       });
@@ -80,9 +106,9 @@ export const scheduleNotification = async (title, body, data = {}) => {
 
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: title,
-        body: body,
-        data: data,
+        title,
+        body,
+        data,
         sound: true,
       },
       trigger: null, // null means show immediately
@@ -99,6 +125,7 @@ export const scheduleNotification = async (title, body, data = {}) => {
  * Schedule a notification after a delay (in seconds)
  */
 export const scheduleDelayedNotification = async (title, body, seconds, data = {}) => {
+  if (!Notifications?.scheduleNotificationAsync) return null;
   try {
     const hasPermission = await requestPermissions();
     if (!hasPermission) {
@@ -106,10 +133,10 @@ export const scheduleDelayedNotification = async (title, body, seconds, data = {
       return null;
     }
 
-    if (Platform.OS === 'android') {
+    if (Platform.OS === 'android' && Notifications.setNotificationChannelAsync) {
       await Notifications.setNotificationChannelAsync('default', {
         name: 'default',
-        importance: Notifications.AndroidImportance.MAX,
+        importance: Notifications.AndroidImportance?.MAX || 4,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#FF231F7C',
       });
@@ -117,13 +144,13 @@ export const scheduleDelayedNotification = async (title, body, seconds, data = {
 
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: title,
-        body: body,
-        data: data,
+        title,
+        body,
+        data,
         sound: true,
       },
       trigger: {
-        seconds: seconds,
+        seconds,
       },
     });
 
@@ -138,6 +165,7 @@ export const scheduleDelayedNotification = async (title, body, seconds, data = {
  * Cancel a scheduled notification
  */
 export const cancelNotification = async (notificationId) => {
+  if (!Notifications?.cancelScheduledNotificationAsync) return;
   try {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
   } catch (error) {
@@ -149,6 +177,7 @@ export const cancelNotification = async (notificationId) => {
  * Cancel all scheduled notifications
  */
 export const cancelAllNotifications = async () => {
+  if (!Notifications?.cancelAllScheduledNotificationsAsync) return;
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
   } catch (error) {
@@ -160,6 +189,7 @@ export const cancelAllNotifications = async () => {
  * Get all scheduled notifications
  */
 export const getAllScheduledNotifications = async () => {
+  if (!Notifications?.getAllScheduledNotificationsAsync) return [];
   try {
     return await Notifications.getAllScheduledNotificationsAsync();
   } catch (error) {
@@ -167,4 +197,3 @@ export const getAllScheduledNotifications = async () => {
     return [];
   }
 };
-

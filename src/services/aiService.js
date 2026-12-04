@@ -1,113 +1,138 @@
 // ─── AI SERVICE ───────────────────────────────────────────────────────────────
-// Every AI-generated string in the app comes from here. Screens fetch through
-// `useAIBrief`, which fires on screen focus — nothing is computed at import time.
-//
-// TODO: replace the mocked bodies with real calls once the backend ships the
-// endpoints from the architecture doc:
-//   getAIBrief          → GET  /api/v1/ai/briefing
-//   getAICopilotInsight → POST /api/v1/ai/copilot
+// Live AI Service connected to UniMate AI backend endpoints (/api/v1/ai/*).
+// Screens fetch through `useAIBrief`, Header copilot fetches through `getAICopilotInsight`.
 
-const SIMULATED_LATENCY_MS = 700;
+import API_ENDPOINTS from "../config/api";
+import { apiRequest } from "./apiClient";
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// ── Per-screen daily briefs ──────────────────────────────────────────────────
-const AI_BRIEFS = {
-  home: {
-    summary:
-      "Heavy day ahead — 3 back-to-back classes. Prep for your Web Dev quiz during the 11 AM break. Data Structures attendance is at risk; consider attending today's session.",
-    tags: ["Web Dev quiz", "Attendance risk", "3 classes"],
-  },
-  schedule: {
-    summary:
-      "Database Systems is cancelled today and Software Engineering moved to Friday — that frees your entire afternoon. I've blocked 15 mins of prep before Data Structures to keep your focus high.",
-    tags: ["1 cancelled", "1 rescheduled", "Afternoon free"],
-  },
-  tasks: {
-    summary:
-      "Focus Mode: Your Database assignment is due in 2 days, and you usually struggle with this subject. Start now to avoid a late-night crunch.",
-    tags: ["Due in 2 days", "High effort"],
-  },
-  grades: {
-    summary:
-      "You're 0.08 off your 3.90 target. Holding an A- in Advanced Algorithms and Data Structures this semester gets you there without needing a perfect finish.",
-    tags: ["3.82 CGPA", "0.08 to target"],
-  },
-  announcements: {
-    summary:
-      "Focus on the final exam schedule released 30 mins ago. Your Math exam is scheduled for next Monday. Prepare early!",
-    tags: ["Exam schedule", "Math on Monday"],
-  },
-};
-
-// ── Header copilot insights ──────────────────────────────────────────────────
-const AI_INSIGHTS = {
-  general: {
-    title: "Today's Cognitive Overview",
-    content:
-      "Hello Saif! I'm your Unimate AI assistant. Based on your current calendar, you have a high cognitive load today with 3 classes and a database assignment. Let's optimize your day!",
-    icon: "psychology",
-  },
-  workload: {
-    title: "Cognitive Load Forecast",
-    content:
-      "You have 3 classes today (Web Dev, Data Structures, Database Systems) and 1 urgent task due at 5:00 PM. I've calculated a high mental burden between 11 AM - 3 PM. Take a 15-minute break after your second class to stay sharp!",
-    icon: "bar-chart",
-  },
-  gpa: {
-    title: "GPA & Academic Analysis",
-    content:
-      "Outstanding job! Your current CGPA is 3.82. You have completed 100% of your tasks this week. If you maintain this submission streak, you are on track to graduate with first-class honors!",
-    icon: "trending-up",
-  },
-  attendance: {
-    title: "Attendance & Class Safety",
-    content:
-      "Your attendance in Data Structures is currently at 70% (Critical). You need to attend today's session to raise it above the 75% safe threshold. I highly recommend not skipping any classes today!",
-    icon: "timer",
-  },
-};
-
-// Responses are stable for a session, so a hit avoids re-showing the skeleton
-// when the user navigates back to a screen.
 const briefCache = new Map();
 const insightCache = new Map();
 
+const TOPIC_CONFIG = {
+  general: {
+    title: "Today's Academic Status",
+    icon: "psychology",
+    prompt: "Provide an overall academic status and cognitive overview for today based on my schedule and courses.",
+  },
+  workload: {
+    title: "Cognitive Load Forecast",
+    icon: "bar-chart",
+    prompt: "Forecast my cognitive load and study workload based on my classes and urgent tasks.",
+  },
+  gpa: {
+    title: "GPA & Academic Analysis",
+    icon: "trending-up",
+    prompt: "Analyze my current GPA trajectory and academic standing under university regulations.",
+  },
+  attendance: {
+    title: "Attendance & Class Safety",
+    icon: "timer",
+    prompt: "Analyze my attendance percentages and class safety against the 75% exam eligibility threshold.",
+  },
+};
+
 /**
- * Daily brief for a screen.
- * @param {'home'|'schedule'|'tasks'|'grades'} scope
+ * Daily brief for a screen or topic.
+ * Scope: 'home' | 'schedule' | 'tasks' | 'grades' | 'announcements'
+ * @param {string} scope
  * @returns {Promise<{ summary: string, tags?: string[] }>}
  */
-export async function getAIBrief(scope) {
+export async function getAIBrief(scope = "home") {
   if (briefCache.has(scope)) return briefCache.get(scope);
 
-  await delay(SIMULATED_LATENCY_MS);
+  try {
+    if (scope === "announcements") {
+      const res = await apiRequest(API_ENDPOINTS.AI.ANNOUNCEMENTS_SUMMARY);
+      const summary =
+        res?.data?.summary ||
+        res?.data?.briefContent ||
+        "No urgent announcements broadcasted in the last 48 hours.";
+      const brief = { summary, tags: ["Announcements", "Updates"] };
+      briefCache.set(scope, brief);
+      return brief;
+    }
 
-  const brief = AI_BRIEFS[scope];
-  if (!brief) throw new Error(`Unknown AI brief scope: ${scope}`);
+    const res = await apiRequest(API_ENDPOINTS.AI.BRIEFING);
+    const summary =
+      res?.data?.briefContent ||
+      res?.data?.summary ||
+      (typeof res?.data === "string" ? res.data : "Keep consistent progress in your academic journey!");
 
-  briefCache.set(scope, brief);
-  return brief;
+    // Generate contextual tags from content
+    const tags = [];
+    if (summary.toLowerCase().includes("class") || summary.toLowerCase().includes("lecture")) {
+      tags.push("Lectures");
+    }
+    if (summary.toLowerCase().includes("assignment") || summary.toLowerCase().includes("deadline")) {
+      tags.push("Deadlines");
+    }
+    if (summary.toLowerCase().includes("attendance")) {
+      tags.push("Attendance Risk");
+    }
+    if (tags.length === 0) {
+      tags.push("Academic Coach", "Daily Focus");
+    }
+
+    const brief = { summary, tags };
+    briefCache.set(scope, brief);
+    return brief;
+  } catch (err) {
+    console.error(`[aiService] Failed to fetch AI brief for ${scope}:`, err?.message);
+    throw err;
+  }
 }
 
 /**
  * Copilot insight behind the header sparkle button.
  * @param {'general'|'workload'|'gpa'|'attendance'} topic
- * @returns {Promise<{ title: string, content: string, icon: string }>}
+ * @returns {Promise<{ title: string, content: string, icon: string, chips?: string[] }>}
  */
-export async function getAICopilotInsight(topic) {
+export async function getAICopilotInsight(topic = "general") {
   if (insightCache.has(topic)) return insightCache.get(topic);
 
-  await delay(SIMULATED_LATENCY_MS);
+  const cfg = TOPIC_CONFIG[topic] || TOPIC_CONFIG.general;
 
-  const insight = AI_INSIGHTS[topic];
-  if (!insight) throw new Error(`Unknown AI insight topic: ${topic}`);
+  try {
+    const res = await apiRequest(API_ENDPOINTS.AI.COPILOT, {
+      method: "POST",
+      body: JSON.stringify({ query: cfg.prompt }),
+    });
 
-  insightCache.set(topic, insight);
-  return insight;
+    const content =
+      res?.data?.reply ||
+      res?.data?.content ||
+      (typeof res?.data === "string" ? res.data : "Hello! Your academic data is synchronizing smoothly.");
+
+    const insight = {
+      title: cfg.title,
+      content,
+      icon: cfg.icon,
+      chips: res?.data?.suggestedChips || [],
+    };
+
+    insightCache.set(topic, insight);
+    return insight;
+  } catch (err) {
+    console.error(`[aiService] Failed to fetch AI copilot insight for ${topic}:`, err?.message);
+    throw err;
+  }
 }
 
-/** Drops cached responses — call after data the AI reasons over changes. */
+/**
+ * Grade projection via Lumina AI engine
+ * @param {{ targetCgpa: number, studyIntensity?: string }} payload
+ */
+export async function getGradeProjection({ targetCgpa, studyIntensity = "balanced" }) {
+  const res = await apiRequest(API_ENDPOINTS.AI.PROJECTION, {
+    method: "POST",
+    body: JSON.stringify({ targetCgpa, studyIntensity }),
+  });
+  return res?.data;
+}
+
+/**
+ * Drops cached responses — call after data the AI reasons over changes.
+ */
 export function clearAICache() {
   briefCache.clear();
   insightCache.clear();

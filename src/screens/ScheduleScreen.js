@@ -1,21 +1,73 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   ScrollView,
-  FlatList,
   Animated,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { COLORS, RADIUS, FONT, ACCENT } from "../theme";
 import Header from "../components/layout/Header";
-import { CLASS_STATUS } from "../data/mockData";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import Background from "../components/layout/Background";
 import { AIBriefCard } from "../components/ui";
 import { useAIBrief } from "../hooks/useAIBrief";
+import { getMySchedule, getWeeklySchedule } from "../services/academicService";
+import { format, startOfWeek, addDays, isSameDay } from "date-fns";
 import { styles, stripStyles, cardStyles } from "./ScheduleScreen.styles";
+
+// ─── CLASS STATUS CONFIG ──────────────────────────────────────────────────────
+const CLASS_STATUS = {
+  now: {
+    label: "NOW",
+    icon: "play-circle-filled",
+    color: COLORS.primary,
+    bg: COLORS.primary3 || "#EEF0FF",
+  },
+  next: {
+    label: "NEXT",
+    icon: "schedule",
+    color: COLORS.textSecondary,
+    bg: "#F3F4F6",
+  },
+  upcoming: {
+    label: "UPCOMING",
+    icon: "schedule",
+    color: COLORS.textSecondary,
+    bg: "#F3F4F6",
+  },
+  cancelled: {
+    label: "CANCELLED",
+    icon: "cancel",
+    color: "#DC2626",
+    bg: "#FEE2E2",
+  },
+  rescheduled: {
+    label: "RESCHEDULED",
+    icon: "edit-calendar",
+    color: "#D97706",
+    bg: "#FEF3C7",
+  },
+  done: {
+    label: "DONE",
+    icon: "check-circle",
+    color: "#059669",
+    bg: "#D1FAE5",
+  },
+};
+
+const DAYS_OF_WEEK = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ANIMATED PRESS WRAPPER
@@ -46,10 +98,8 @@ const Pressable = ({ onPress, style, children }) => {
   );
 };
 
-// Unified Header imported from components
-
 // ─────────────────────────────────────────────────────────────────────────────
-// 2. DATE STRIP — month nav + scrollable day chips
+// DATE STRIP — month nav + scrollable day chips (Monday - Sunday)
 // ─────────────────────────────────────────────────────────────────────────────
 const DateStrip = ({
   selectedDay,
@@ -116,37 +166,27 @@ const DateStrip = ({
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. AI COGNITIVE BRIEF
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 4. CLASS CARD
+// CLASS CARD
 // ─────────────────────────────────────────────────────────────────────────────
 const ClassCard = ({ item, index, total }) => {
   const cfg = CLASS_STATUS[item.status] || CLASS_STATUS.next;
-  const accent = ACCENT[item.accent] || ACCENT.purple;
 
   const isNow = item.status === "now";
   const isCancelled = item.status === "cancelled";
   const isRescheduled = item.status === "rescheduled";
   const isDone = item.status === "done";
 
-  // Only live/disrupted classes tint the timeline dot
   const dotColor =
     isNow || isCancelled || isRescheduled ? cfg.color : "#d1d5db";
 
   return (
     <View style={cardStyles.wrapper}>
-      {/* Timeline line — not shown for last card */}
       {index < total - 1 && <View style={cardStyles.timelineLine} />}
-
-      {/* Timeline dot */}
       <View style={[cardStyles.timelineDot, { backgroundColor: dotColor }]} />
 
       <Pressable
         style={[
           cardStyles.card,
-          // { borderLeftColor: accent.border, borderLeftWidth: 3 },
           isNow && { borderColor: cfg.color, borderWidth: 1.5 },
           isCancelled && cardStyles.cardCancelled,
           isDone && cardStyles.cardDone,
@@ -182,37 +222,39 @@ const ClassCard = ({ item, index, total }) => {
             </Text>
           </View>
 
-          {/* Meta row — replaced by the reason line when cancelled */}
+          {/* Meta row */}
           {!isCancelled && (
             <View style={cardStyles.metaRow}>
               <View style={cardStyles.metaItem}>
-                <MaterialIcons name="meeting-room" size={14} color={COLORS.textSecondary} />
+                <MaterialIcons
+                  name="meeting-room"
+                  size={14}
+                  color={COLORS.textSecondary}
+                />
                 <Text style={cardStyles.metaMeta}>{item.room}</Text>
               </View>
-              <View style={cardStyles.metaItem}>
-                <MaterialIcons name="person-outline" size={14} color={COLORS.textSecondary} />
-                <Text style={cardStyles.metaMeta}>{item.teacher}</Text>
-              </View>
+              {item.teacher ? (
+                <View style={cardStyles.metaItem}>
+                  <MaterialIcons
+                    name="person-outline"
+                    size={14}
+                    color={COLORS.textSecondary}
+                  />
+                  <Text style={cardStyles.metaMeta}>{item.teacher}</Text>
+                </View>
+              ) : null}
             </View>
           )}
 
-          {/* Status note — cancellation reason or the new slot */}
-          {(isCancelled || isRescheduled) && item.statusNote && (
+          {/* Status note */}
+          {(isCancelled || isRescheduled) && item.statusNote ? (
             <View style={[cardStyles.noteRow, { backgroundColor: cfg.bg }]}>
               <MaterialIcons name={cfg.icon} size={14} color={cfg.color} />
               <Text style={[cardStyles.noteText, { color: cfg.color }]}>
                 {item.statusNote}
               </Text>
             </View>
-          )}
-
-          {/* Prep time block */}
-          {item.hasPrep && (
-            <View style={cardStyles.prepBlock}>
-              <MaterialIcons name="timer" size={14} color="#5b21b6" />
-              <Text style={cardStyles.prepText}>15 min prep-time added</Text>
-            </View>
-          )}
+          ) : null}
         </View>
       </Pressable>
     </View>
@@ -220,77 +262,132 @@ const ClassCard = ({ item, index, total }) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. EMPTY STATE
+// EMPTY STATE
 // ─────────────────────────────────────────────────────────────────────────────
-const EmptyState = () => (
+const EmptyState = ({ message = "No classes today" }) => (
   <View style={styles.emptyWrap}>
     <MaterialIcons name="event-busy" size={36} color={COLORS.textTertiary} />
-    <Text style={styles.emptyTitle}>No classes today</Text>
-    <Text style={styles.emptySub}>You have time to relax or plan ahead</Text>
+    <Text style={styles.emptyTitle}>{message}</Text>
+    <Text style={styles.emptySub}>
+      Enjoy your free time, study, or plan ahead!
+    </Text>
   </View>
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MAIN SCREEN
+// FORMAT TIME HELPER
 // ─────────────────────────────────────────────────────────────────────────────
-import { getMySchedule } from "../services/academicService";
-import { format, startOfWeek, addDays, isSameDay } from "date-fns";
+const formatScheduleTime = (timeStr) => {
+  if (!timeStr) return "";
+  if (timeStr.includes("T")) {
+    return timeStr.split("T")[1].substring(0, 5);
+  }
+  return timeStr.substring(0, 5);
+};
 
-// ─────────────────────────────────────────────────────────────────────────────
-// MAIN SCREEN
-// ─────────────────────────────────────────────────────────────────────────────
 export default function ScheduleScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const aiBrief = useAIBrief("schedule");
 
-  const [currentWeekStart, setCurrentWeekStart] = useState(startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const [currentWeekStart, setCurrentWeekStart] = useState(
+    startOfWeek(new Date(), { weekStartsOn: 1 }) // Monday
+  );
   const [selectedDate, setSelectedDate] = useState(new Date());
-  
+  const [viewMode, setViewMode] = useState("day"); // 'day' | 'weekly'
+
   const [classes, setClasses] = useState([]);
+  const [weeklyOverview, setWeeklyOverview] = useState({});
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
-  const fetchSchedule = async (date) => {
+  const fetchScheduleForDate = useCallback(async (date) => {
     try {
       setLoading(true);
       setError(null);
       const dateString = format(date, "yyyy-MM-dd");
       const res = await getMySchedule({ date: dateString });
-      
-      const mappedClasses = res.map((sch) => {
-        const start = sch.start_time ? sch.start_time.substring(0, 5) : "";
-        const end = sch.end_time ? sch.end_time.substring(0, 5) : "";
-        
+
+      const scheduleList = Array.isArray(res) ? res : res?.days ? [] : [];
+
+      const mappedClasses = scheduleList.map((sch) => {
+        const start = formatScheduleTime(sch.startTime || sch.start_time);
+        const end = formatScheduleTime(sch.endTime || sch.end_time);
+
         let status = "next";
-        if (sch.status === "cancelled") status = "cancelled";
-        else if (sch.status === "rescheduled") status = "rescheduled";
-        else if (sch.status === "completed") status = "done";
+        if (sch.status === "cancelled" || sch.isCancelled) status = "cancelled";
+        else if (sch.status === "rescheduled" || sch.isRescheduled)
+          status = "rescheduled";
+        else if (sch.status === "completed" || sch.status === "done")
+          status = "done";
 
         return {
-          id: sch.id,
-          time: `${start} - ${end}`,
-          name: sch.offering?.course?.title || "Unknown Course",
-          code: sch.offering?.course?.code || "",
-          room: sch.room || "TBA",
-          teacher: sch.offering?.teacher?.name || "TBA",
+          id: sch.id || sch.schedule_id,
+          time: start && end ? `${start} - ${end}` : start || "TBA",
+          name:
+            sch.courseName ||
+            sch.course_title ||
+            sch.offering?.course?.title ||
+            "Course",
+          code:
+            sch.courseCode ||
+            sch.course_code ||
+            sch.offering?.course?.code ||
+            "",
+          room: sch.rescheduledRoom || sch.room || "TBA",
+          teacher:
+            sch.teacher_name ||
+            sch.teacher_email ||
+            sch.offering?.teacher?.name ||
+            "",
           status,
-          statusNote: sch.status_reason || "",
-          hasPrep: false,
-          accent: "purple" // You can dynamically assign this if needed
+          statusNote: sch.status_reason || (sch.isCancelled ? "Class Cancelled" : ""),
         };
       });
+
       setClasses(mappedClasses);
     } catch (err) {
-      setError("Failed to load schedule");
+      console.error("Failed to load schedule:", err);
+      setError("Unable to load timetable from server.");
       setClasses([]);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, []);
 
-  React.useEffect(() => {
-    fetchSchedule(selectedDate);
-  }, [selectedDate]);
+  const fetchWeeklyOverview = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await getWeeklySchedule();
+      setWeeklyOverview(res?.days || {});
+    } catch (err) {
+      console.error("Failed to load weekly schedule:", err);
+      setError("Unable to load weekly timetable.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (viewMode === "day") {
+      fetchScheduleForDate(selectedDate);
+    } else {
+      fetchWeeklyOverview();
+    }
+  }, [viewMode, selectedDate, fetchScheduleForDate, fetchWeeklyOverview]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    if (viewMode === "day") {
+      fetchScheduleForDate(selectedDate);
+    } else {
+      fetchWeeklyOverview();
+    }
+    aiBrief.refresh?.();
+  };
 
   const weekDays = Array.from({ length: 7 }).map((_, i) => {
     const d = addDays(currentWeekStart, i);
@@ -301,13 +398,16 @@ export default function ScheduleScreen({ navigation }) {
     };
   });
 
-  const selectedDayIndex = weekDays.findIndex((d) => isSameDay(d.date, selectedDate));
+  const selectedDayIndex = weekDays.findIndex((d) =>
+    isSameDay(d.date, selectedDate)
+  );
 
-  const handlePrevWeek = () => setCurrentWeekStart(addDays(currentWeekStart, -7));
-  const handleNextWeek = () => setCurrentWeekStart(addDays(currentWeekStart, 7));
+  const handlePrevWeek = () =>
+    setCurrentWeekStart(addDays(currentWeekStart, -7));
+  const handleNextWeek = () =>
+    setCurrentWeekStart(addDays(currentWeekStart, 7));
 
   const monthLabel = format(currentWeekStart, "MMMM yyyy");
-
   const cancelledCount = classes.filter((c) => c.status === "cancelled").length;
   const activeCount = classes.length - cancelledCount;
 
@@ -315,62 +415,296 @@ export default function ScheduleScreen({ navigation }) {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <Background />
 
-      <Header title="Schedule" />
-      <DateStrip
-        selectedDay={selectedDayIndex >= 0 ? selectedDayIndex : -1}
-        setSelectedDay={(i) => setSelectedDate(weekDays[i].date)}
-        month={monthLabel}
-        onPrevMonth={handlePrevWeek}
-        onNextMonth={handleNextWeek}
-        weekDays={weekDays}
-      />
+      <Header title="Weekly Timetable" />
+
+      {/* View Mode Toggle: Day View vs Weekly Timetable */}
+      <View
+        style={{
+          flexDirection: "row",
+          marginHorizontal: 16,
+          marginTop: 6,
+          marginBottom: 10,
+          backgroundColor: "#E5E7EB",
+          borderRadius: 12,
+          padding: 3,
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => setViewMode("day")}
+          style={{
+            flex: 1,
+            paddingVertical: 7,
+            borderRadius: 9,
+            alignItems: "center",
+            backgroundColor: viewMode === "day" ? COLORS.white : "transparent",
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: "700",
+              color: viewMode === "day" ? COLORS.primary : COLORS.textSecondary,
+            }}
+          >
+            Day View
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setViewMode("weekly")}
+          style={{
+            flex: 1,
+            paddingVertical: 7,
+            borderRadius: 9,
+            alignItems: "center",
+            backgroundColor: viewMode === "weekly" ? COLORS.white : "transparent",
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: "700",
+              color: viewMode === "weekly" ? COLORS.primary : COLORS.textSecondary,
+            }}
+          >
+            Full Week (Mon - Sun)
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Date Strip for Day View */}
+      {viewMode === "day" && (
+        <DateStrip
+          selectedDay={selectedDayIndex >= 0 ? selectedDayIndex : -1}
+          setSelectedDay={(i) => setSelectedDate(weekDays[i].date)}
+          month={monthLabel}
+          onPrevMonth={handlePrevWeek}
+          onNextMonth={handleNextWeek}
+          weekDays={weekDays}
+        />
+      )}
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 25 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.primary]}
+          />
+        }
       >
-        {/* 2 · Date Strip */}
-
-        {/* 3 · AI Brief */}
-     <View style={{ paddingHorizontal: 16, marginTop: 6}}>
-
-
-        <AIBriefCard
-          data={aiBrief.data}
-          loading={aiBrief.loading}
-          error={aiBrief.error}
-          onRetry={aiBrief.refresh}
-        />
-        </View>
-        {/* Section header */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionLabel}>TODAY'S SESSIONS</Text>
-          <Text style={styles.sectionCount}>
-            {activeCount} CLASSES
-            {cancelledCount > 0 ? ` · ${cancelledCount} CANCELLED` : ""}
-          </Text>
+        <View style={{ paddingHorizontal: 16, marginTop: 6 }}>
+          <AIBriefCard
+            data={aiBrief.data}
+            loading={aiBrief.loading}
+            error={aiBrief.error}
+            onRetry={aiBrief.refresh}
+          />
         </View>
 
-        {/* 4 · Class list or empty state */}
-        {classes.length === 0 ? (
-          <EmptyState />
+        {error && (
+          <View
+            style={{
+              marginHorizontal: 16,
+              marginTop: 10,
+              padding: 10,
+              backgroundColor: "#fef2f2",
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: "#fecaca",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
+              {error}
+            </Text>
+            <TouchableOpacity onPress={onRefresh}>
+              <Text
+                style={{
+                  color: "#dc2626",
+                  fontWeight: "700",
+                  fontSize: 12,
+                  marginLeft: 8,
+                }}
+              >
+                Retry
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {loading ? (
+          <View
+            style={{
+              paddingVertical: 40,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ActivityIndicator size="large" color={COLORS.primary} />
+            <Text
+              style={{
+                color: COLORS.textSecondary,
+                marginTop: 10,
+                fontSize: 13,
+              }}
+            >
+              Loading class schedule...
+            </Text>
+          </View>
+        ) : viewMode === "day" ? (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionLabel}>
+                {format(selectedDate, "EEEE, MMMM d").toUpperCase()}
+              </Text>
+              <Text style={styles.sectionCount}>
+                {activeCount} CLASSES
+                {cancelledCount > 0 ? ` · ${cancelledCount} CANCELLED` : ""}
+              </Text>
+            </View>
+
+            {classes.length === 0 ? (
+              <EmptyState message={`No classes on ${format(selectedDate, "EEEE")}`} />
+            ) : (
+              <View style={{ paddingHorizontal: 16, marginTop: 4 }}>
+                {classes.map((item, index) => (
+                  <ClassCard
+                    key={`${item.id}-${index}`}
+                    item={item}
+                    index={index}
+                    total={classes.length}
+                  />
+                ))}
+              </View>
+            )}
+          </>
         ) : (
-          <View style={{ paddingHorizontal: 16, marginTop: 4 }}>
-            {classes.map((item, index) => (
-              <ClassCard
-                key={item.id}
-                item={item}
-                index={index}
-                total={classes.length}
-              />
-            ))}
+          /* Weekly Overview View */
+          <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
+            {DAYS_OF_WEEK.map((dayName) => {
+              const dayClasses = weeklyOverview[dayName] || [];
+              return (
+                <View key={dayName} style={{ marginBottom: 18 }}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      paddingBottom: 6,
+                      borderBottomWidth: 1,
+                      borderBottomColor: "#E5E7EB",
+                      marginBottom: 8,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 15,
+                        fontWeight: "800",
+                        color: COLORS.primary,
+                      }}
+                    >
+                      {dayName}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: COLORS.textSecondary,
+                      }}
+                    >
+                      {dayClasses.length}{" "}
+                      {dayClasses.length === 1 ? "Class" : "Classes"}
+                    </Text>
+                  </View>
+
+                  {dayClasses.length === 0 ? (
+                    <Text
+                      style={{
+                        color: "#9CA3AF",
+                        fontSize: 12,
+                        fontStyle: "italic",
+                        marginLeft: 4,
+                      }}
+                    >
+                      No recurring classes
+                    </Text>
+                  ) : (
+                    dayClasses.map((item, idx) => (
+                      <View
+                        key={`${item.schedule_id}-${idx}`}
+                        style={{
+                          backgroundColor: COLORS.white,
+                          borderRadius: 12,
+                          padding: 12,
+                          marginBottom: 8,
+                          borderLeftWidth: 4,
+                          borderLeftColor: COLORS.primary,
+                          elevation: 1,
+                          shadowColor: "#000",
+                          shadowOffset: { width: 0, height: 1 },
+                          shadowOpacity: 0.05,
+                          shadowRadius: 2,
+                        }}
+                      >
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            justifyContent: "space-between",
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 14,
+                              fontWeight: "700",
+                              color: COLORS.textPrimary,
+                              flex: 1,
+                            }}
+                          >
+                            {item.course_title || "Course"}
+                          </Text>
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              fontWeight: "700",
+                              color: COLORS.primary,
+                            }}
+                          >
+                            {formatScheduleTime(item.start_time)} -{" "}
+                            {formatScheduleTime(item.end_time)}
+                          </Text>
+                        </View>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            justifyContent: "space-between",
+                            marginTop: 6,
+                          }}
+                        >
+                          <Text
+                            style={{ fontSize: 12, color: COLORS.textSecondary }}
+                          >
+                            {item.course_code || ""}{item.section ? ` · Sec ${item.section}` : ""}
+                          </Text>
+                          <Text
+                            style={{ fontSize: 12, color: COLORS.textSecondary }}
+                          >
+                            Room {item.room || "TBA"}
+                          </Text>
+                        </View>
+                      </View>
+                    ))
+                  )}
+                </View>
+              );
+            })}
           </View>
         )}
       </ScrollView>
     </View>
   );
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// STYLES
-// ─────────────────────────────────────────────────────────────────────────────
-
