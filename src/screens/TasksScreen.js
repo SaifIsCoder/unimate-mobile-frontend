@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   View,
   Text,
@@ -96,7 +96,8 @@ const CircularProgress = ({ progress, color }) => {
   );
 };
 
-const FilterPills = ({ active, setActive }) => (
+const FilterPills = React.memo(function FilterPills({ active, setActive }) {
+  return (
   <ScrollView
     horizontal
     showsHorizontalScrollIndicator={false}
@@ -117,9 +118,11 @@ const FilterPills = ({ active, setActive }) => (
       </TouchableOpacity>
     ))}
   </ScrollView>
-);
+  );
+});
 
-const PriorityCard = ({ task }) => (
+const PriorityCard = React.memo(function PriorityCard({ task }) {
+  return (
   <View style={styles.priorityCard}>
     <View style={styles.priorityTopRow}>
       <View style={[styles.priorityBadge, { backgroundColor: task.badgeBg }]}>
@@ -146,9 +149,10 @@ const PriorityCard = ({ task }) => (
       <CircularProgress progress={task.progress} color={task.progressColor} />
     </View>
   </View>
-);
+  );
+});
 
-const TaskCard = ({ item, hasUpdate }) => {
+const TaskCard = React.memo(function TaskCard({ item, hasUpdate }) {
   const statusKey = item.isGraded
     ? "graded"
     : item.status || (item.submittedAt ? "submitted" : "pending");
@@ -216,7 +220,7 @@ const TaskCard = ({ item, hasUpdate }) => {
       </View>
     </View>
   );
-};
+});
 
 const loadMappedTasks = async () => {
   const res = await listMyAssignments();
@@ -305,7 +309,7 @@ export default function TasksScreen() {
     };
   }, []);
 
-  const onRefresh = async () => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
     setErrorMsg(null);
     try {
@@ -319,23 +323,31 @@ export default function TasksScreen() {
       setRefreshing(false);
     }
     aiBrief.refresh?.();
-  };
+  }, [aiBrief]);
 
-  const filtered = assignments.filter((task) => {
-    if (activeFilter === "All") return true;
-    if (activeFilter === "Pending")
-      return task.status === "pending" || task.status === "upcoming";
-    if (activeFilter === "Submitted")
-      return Boolean(task.submittedAt) || task.status === "submitted";
-    if (activeFilter === "Graded") return task.isGraded;
-    if (activeFilter === "Overdue") return task.status === "overdue";
-    return task.status === activeFilter.toLowerCase();
-  });
+  const filtered = useMemo(
+    () =>
+      assignments.filter((task) => {
+        if (activeFilter === "All") return true;
+        if (activeFilter === "Pending")
+          return task.status === "pending" || task.status === "upcoming";
+        if (activeFilter === "Submitted")
+          return Boolean(task.submittedAt) || task.status === "submitted";
+        if (activeFilter === "Graded") return task.isGraded;
+        if (activeFilter === "Overdue") return task.status === "overdue";
+        return task.status === activeFilter.toLowerCase();
+      }),
+    [assignments, activeFilter]
+  );
 
-  const priorityTasks = assignments.filter(
-    (t) =>
-      String(t.priority).toLowerCase() === "high" ||
-      String(t.priority).toLowerCase() === "critical"
+  const priorityTasks = useMemo(
+    () =>
+      assignments.filter(
+        (t) =>
+          String(t.priority).toLowerCase() === "high" ||
+          String(t.priority).toLowerCase() === "critical"
+      ),
+    [assignments]
   );
 
   return (

@@ -328,14 +328,13 @@ export default function CommunityTab({ navigation }) {
     [activeFilter, posts],
   );
 
-  const handleLike = async (id) => {
-    const target = posts.find((p) => p.id === id);
-    if (!target) return;
-    const wasLiked = target.liked;
-
-    // Optimistic update
-    setPosts((prev) =>
-      prev.map((p) =>
+  const handleLike = useCallback(async (id) => {
+    let target = null;
+    setPosts((prev) => {
+      target = prev.find((p) => p.id === id);
+      if (!target) return prev;
+      const wasLiked = target.liked;
+      return prev.map((p) =>
         p.id === id
           ? {
               ...p,
@@ -345,8 +344,10 @@ export default function CommunityTab({ navigation }) {
                 : p.likesCount + 1,
             }
           : p,
-      ),
-    );
+      );
+    });
+    if (!target) return;
+    const wasLiked = target.liked;
     try {
       await toggleLike(id, wasLiked);
     } catch (err) {
@@ -383,7 +384,24 @@ export default function CommunityTab({ navigation }) {
         );
       }
     }
-  };
+  }, []);
+
+  const handleOpenComment = useCallback((post) => {
+    setSelectedPost(post);
+  }, []);
+
+  const keyExtractor = useCallback((item) => String(item.id), []);
+
+  const renderPostItem = useCallback(
+    ({ item }) => (
+      <PostCard
+        item={item}
+        onLike={handleLike}
+        onComment={handleOpenComment}
+      />
+    ),
+    [handleLike, handleOpenComment],
+  );
 
   const handleCommentSubmit = async (text) => {
     if (!selectedPost) return null;
@@ -446,7 +464,7 @@ export default function CommunityTab({ navigation }) {
       <FlatList
         style={{ flex: 1 }}
         data={filtered}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={keyExtractor}
         initialNumToRender={6}
         maxToRenderPerBatch={6}
         windowSize={7}
@@ -458,13 +476,7 @@ export default function CommunityTab({ navigation }) {
             colors={[COLORS.primary]}
           />
         }
-        renderItem={({ item }) => (
-          <PostCard
-            item={item}
-            onLike={handleLike}
-            onComment={(p) => setSelectedPost(p)}
-          />
-        )}
+        renderItem={renderPostItem}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={
           filtered.length === 0

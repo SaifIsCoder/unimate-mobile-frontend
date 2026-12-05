@@ -15,6 +15,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
 } from '../services/notificationService';
+import { useUser } from './UserContext';
 
 const NotificationContext = createContext();
 
@@ -40,6 +41,8 @@ const buildNotification = (payload) => ({
 
 // ── Provider ─────────────────────────────────────────────────────────────────
 export function NotificationProvider({ children }) {
+  const { user } = useUser();
+  const userId = user?.id;
   const [notifications, setNotifications] = useState([]);
 
   const syncNotifications = useCallback((data) => {
@@ -68,6 +71,8 @@ export function NotificationProvider({ children }) {
   }, [syncNotifications]);
 
   React.useEffect(() => {
+    if (!userId) return;
+
     let isCancelled = false;
     getMyNotifications()
       .then((res) => {
@@ -84,17 +89,22 @@ export function NotificationProvider({ children }) {
     return () => {
       isCancelled = true;
     };
-  }, [syncNotifications]);
+  }, [userId, syncNotifications]);
+
+  const activeNotifications = useMemo(
+    () => (userId ? notifications : []),
+    [userId, notifications]
+  );
 
   // ── Computed values ────────────────────────────────────────────────────────
   const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.isRead).length,
-    [notifications]
+    () => activeNotifications.filter((n) => !n.isRead).length,
+    [activeNotifications]
   );
 
   const hasNew = useMemo(
-    () => notifications.some((n) => n.isNew),
-    [notifications]
+    () => activeNotifications.some((n) => n.isNew),
+    [activeNotifications]
   );
 
   // ── Create Notification ────────────────────────────────────────────────────
@@ -149,33 +159,33 @@ export function NotificationProvider({ children }) {
   // ── Query: notifications for a specific entity ────────────────────────────
   const getByEntity = useCallback(
     (entityType, entityId) =>
-      notifications.filter(
+      activeNotifications.filter(
         (n) => n.entityType === entityType && n.entityId === entityId
       ),
-    [notifications]
+    [activeNotifications]
   );
 
   // ── Query: has unread notifications for entity (for dot indicators) ────────
   const hasUnreadForEntity = useCallback(
     (entityType, entityId) =>
-      notifications.some(
+      activeNotifications.some(
         (n) =>
           n.entityType === entityType &&
           n.entityId === entityId &&
           !n.isRead
       ),
-    [notifications]
+    [activeNotifications]
   );
 
   // ── Sorted notifications (by priority order, then by date desc) ────────────
   const sortedNotifications = useMemo(() => {
-    return [...notifications].sort((a, b) => {
+    return [...activeNotifications].sort((a, b) => {
       const priorityDiff =
         (PRIORITY_ORDER[a.priority] ?? 99) - (PRIORITY_ORDER[b.priority] ?? 99);
       if (priorityDiff !== 0) return priorityDiff;
       return new Date(b.createdAt) - new Date(a.createdAt);
     });
-  }, [notifications]);
+  }, [activeNotifications]);
 
   // ── Context value ──────────────────────────────────────────────────────────
   const value = useMemo(

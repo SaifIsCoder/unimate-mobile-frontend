@@ -19,7 +19,8 @@ import { getMyCourseEnrollments } from "../../services/studentService";
 import { styles, COLORS, RADIUS } from "./GradesScreen.styles";
 
 // ── PROGRESS BAR ──────────────────────────────────────────
-const ProgressBar = ({ progress, colors }) => (
+const ProgressBar = React.memo(function ProgressBar({ progress, colors }) {
+  return (
   <View style={styles.progressTrack}>
     <LinearGradient
       colors={colors}
@@ -31,10 +32,11 @@ const ProgressBar = ({ progress, colors }) => (
       ]}
     />
   </View>
-);
+  );
+});
 
 // ── COURSE CARD WITH INSTRUCTOR & WEIGHTS ──────────────────
-const CourseCard = ({ item }) => {
+const CourseCard = React.memo(function CourseCard({ item }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -230,7 +232,7 @@ const CourseCard = ({ item }) => {
       </View>
     </TouchableOpacity>
   );
-};
+});
 
 const loadGradesData = async () => {
   const [gradesRes, enrollRes] = await Promise.all([

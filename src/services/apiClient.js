@@ -12,6 +12,8 @@ const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 
 let authFailureHandler = null;
 let refreshInFlight = null;
+let secureStoreAvailablePromise = null;
+const inFlightGetRequests = new Map();
 
 const safeParseJson = async (response) => {
   try {
@@ -21,12 +23,11 @@ const safeParseJson = async (response) => {
   }
 };
 
-const isSecureStoreAvailable = async () => {
-  try {
-    return await SecureStore.isAvailableAsync();
-  } catch (error) {
-    return false;
+const isSecureStoreAvailable = () => {
+  if (!secureStoreAvailablePromise) {
+    secureStoreAvailablePromise = SecureStore.isAvailableAsync().catch(() => false);
   }
+  return secureStoreAvailablePromise;
 };
 
 const setSensitiveValue = async (key, value) => {
@@ -260,58 +261,80 @@ const handleResponse = async (response) => {
 };
 
 export const apiRequest = async (url, options = {}, retryCount = 0) => {
-const isAuthEndpoint =
-  url === API_ENDPOINTS.AUTH.LOGIN ||
-  url === API_ENDPOINTS.AUTH.REGISTER ||
-  url === API_ENDPOINTS.AUTH.REFRESH ||
-  url === API_ENDPOINTS.AUTH.LOGOUT;
+  const method = (options.method || "GET").toUpperCase();
+  const isDedupableGet = method === "GET" && retryCount === 0 && !options.skipDedup;
+  const dedupKey = isDedupableGet
+    ? `${url}::${JSON.stringify(options.headers || {})}`
+    : null;
 
-  if (!isAuthEndpoint && (await isSessionTimedOut())) {
-    await handleAuthFailure("Session timed out due to inactivity. Please log in again.");
-    throw new ApiError("Session timed out due to inactivity.", 401, {
-      error: "session_timeout",
-    });
+  if (dedupKey && inFlightGetRequests.has(dedupKey)) {
+    return inFlightGetRequests.get(dedupKey);
   }
 
-  const accessToken = await getAccessToken();
-  const response = await fetch(url, {
-    ...options,
-    headers: buildHeaders(accessToken, options.headers),
-  });
+  const execute = async () => {
+    const isAuthEndpoint =
+      url === API_ENDPOINTS.AUTH.LOGIN ||
+      url === API_ENDPOINTS.AUTH.REGISTER ||
+      url === API_ENDPOINTS.AUTH.REFRESH ||
+      url === API_ENDPOINTS.AUTH.LOGOUT;
 
-  if (
-  response.status === 401 &&
-  retryCount < MAX_AUTH_RETRIES &&
-  url !== API_ENDPOINTS.AUTH.REFRESH &&
-  url !== API_ENDPOINTS.AUTH.LOGOUT
-) {
-    const refreshedAccessToken = await refreshAccessToken();
-
-    if (!refreshedAccessToken) {
-      throw new ApiError("Session expired. Please log in again.", 401, {
-        error: "session_expired",
+    if (!isAuthEndpoint && (await isSessionTimedOut())) {
+      await handleAuthFailure("Session timed out due to inactivity. Please log in again.");
+      throw new ApiError("Session timed out due to inactivity.", 401, {
+        error: "session_timeout",
       });
     }
 
-    const retryResponse = await fetch(url, {
+    const accessToken = await getAccessToken();
+    const response = await fetch(url, {
       ...options,
-      headers: buildHeaders(refreshedAccessToken, options.headers),
+      headers: buildHeaders(accessToken, options.headers),
     });
 
-    if (retryResponse.status === 401) {
-      await handleAuthFailure();
+    if (
+      response.status === 401 &&
+      retryCount < MAX_AUTH_RETRIES &&
+      url !== API_ENDPOINTS.AUTH.REFRESH &&
+      url !== API_ENDPOINTS.AUTH.LOGOUT
+    ) {
+      const refreshedAccessToken = await refreshAccessToken();
+
+      if (!refreshedAccessToken) {
+        throw new ApiError("Session expired. Please log in again.", 401, {
+          error: "session_expired",
+        });
+      }
+
+      const retryResponse = await fetch(url, {
+        ...options,
+        headers: buildHeaders(refreshedAccessToken, options.headers),
+      });
+
+      if (retryResponse.status === 401) {
+        await handleAuthFailure();
+      }
+
+      const retryPayload = await handleResponse(retryResponse);
+      await markSessionActivity();
+      return retryPayload;
     }
 
-    const retryPayload = await handleResponse(retryResponse);
-    await markSessionActivity();
-    return retryPayload;
+    const payload = await handleResponse(response);
+
+    if (!isAuthEndpoint) {
+      await markSessionActivity();
+    }
+
+    return payload;
+  };
+
+  if (!dedupKey) {
+    return execute();
   }
 
-  const payload = await handleResponse(response);
-
-  if (!isAuthEndpoint) {
-    await markSessionActivity();
-  }
-
-  return payload;
+  const promise = execute().finally(() => {
+    inFlightGetRequests.delete(dedupKey);
+  });
+  inFlightGetRequests.set(dedupKey, promise);
+  return promise;
 };

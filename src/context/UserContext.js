@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   ApiError,
   getAccessToken,
@@ -85,7 +85,7 @@ export function UserProvider({ children }) {
     };
   }, []);
 
-  const updateUser = async (userData) => {
+  const updateUser = useCallback(async (userData) => {
     try {
       await setUserProfile(userData);
       setUser(userData);
@@ -94,23 +94,26 @@ export function UserProvider({ children }) {
       console.error("Error updating user:", error);
       setAuthError("Unable to update user profile in local storage.");
     }
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await logoutUser();
     } finally {
       setUser(null);
       setAuthError(null);
     }
-  };
+  }, []);
 
-  const clearAuthError = () => setAuthError(null);
+  const clearAuthError = useCallback(() => setAuthError(null), []);
+
+  const value = useMemo(
+    () => ({ user, loading, authError, clearAuthError, setUser: updateUser, logout }),
+    [user, loading, authError, clearAuthError, updateUser, logout]
+  );
 
   return (
-    <UserContext.Provider
-      value={{ user, loading, authError, clearAuthError, setUser: updateUser, logout }}
-    >
+    <UserContext.Provider value={value}>
       {children}
     </UserContext.Provider>
   );

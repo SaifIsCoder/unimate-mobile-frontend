@@ -1,7 +1,7 @@
 // ─── HOME SCREEN (FULL REWRITE) ───────────────────────────────────────────
 // Sections: Header → AI Brief → Classes Banner → Attendance Alert → Tasks → Upcoming
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -61,7 +61,7 @@ const formatTime = (timeStr) => {
   return timeStr.substring(0, 5);
 };
 
-const ClassesBanner = ({ navigation, scheduleData }) => {
+const ClassesBanner = React.memo(function ClassesBanner({ navigation, scheduleData }) {
   const { classes = [], classCount = 0 } = scheduleData || {};
   const activeClasses = classes.filter((c) => c.status !== "cancelled");
   const nextClass =
@@ -124,7 +124,7 @@ const ClassesBanner = ({ navigation, scheduleData }) => {
       </LinearGradient>
     </Pressable>
   );
-};
+});
 
 const getAttendanceStatus = (pct) => {
   if (pct < 75)
@@ -144,7 +144,7 @@ const getAttendanceStatus = (pct) => {
   return null;
 };
 
-const AttendanceAlert = ({ navigation, attendanceData }) => {
+const AttendanceAlert = React.memo(function AttendanceAlert({ navigation, attendanceData }) {
   const atRisk = (attendanceData || [])
     .map((s) => ({
       ...s,
@@ -229,9 +229,10 @@ const AttendanceAlert = ({ navigation, attendanceData }) => {
       </Text>
     </View>
   );
-};
+});
 
-const TasksSection = ({ navigation, tasks }) => (
+const TasksSection = React.memo(function TasksSection({ navigation, tasks }) {
+  return (
   <View style={taskStyles.wrap}>
     <View style={taskStyles.titleRow}>
       <Text style={taskStyles.sectionTitle}>Pending Tasks &amp; Assignments</Text>
@@ -283,9 +284,11 @@ const TasksSection = ({ navigation, tasks }) => (
       ))
     )}
   </View>
-);
+  );
+});
 
-const UpcomingSection = ({ navigation, events }) => (
+const UpcomingSection = React.memo(function UpcomingSection({ navigation, events }) {
+  return (
   <View style={eventStyles.wrap}>
     <View style={eventStyles.titleRow}>
       <Text style={eventStyles.sectionTitle}>Upcoming Events</Text>
@@ -359,7 +362,8 @@ const UpcomingSection = ({ navigation, events }) => (
       </ScrollView>
     )}
   </View>
-);
+  );
+});
 
 const loadMappedHomeData = async () => {
   const [schRes, attRes, tskRes, evRes] = await Promise.all([
@@ -390,7 +394,7 @@ export default function HomeScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
-  const reloadHomeData = async () => {
+  const reloadHomeData = useCallback(async () => {
     try {
       setLoadError(null);
       const data = await loadMappedHomeData();
@@ -405,7 +409,7 @@ export default function HomeScreen({ navigation }) {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -436,11 +440,11 @@ export default function HomeScreen({ navigation }) {
     };
   }, []);
 
-  const onRefresh = () => {
+  const onRefresh = useCallback(() => {
     setRefreshing(true);
     reloadHomeData();
     aiBrief.refresh?.();
-  };
+  }, [reloadHomeData, aiBrief]);
 
   if (!user) return null;
 

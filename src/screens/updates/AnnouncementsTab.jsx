@@ -5,6 +5,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { COLORS } from "../../theme";
 import { FilterPill, AIBriefCard } from "../../components/ui";
 import { useAIBrief } from "../../hooks/useAIBrief";
+import { listAnnouncements } from "../../services/communicationService";
 import { s } from "./AnnouncementsTab.styles";
 const TYPE_CONFIG = {
   important: {
@@ -50,6 +51,9 @@ const AnnouncementCard = React.memo(function AnnouncementCard({ item }) {
   );
 });
 
+const announcementKeyExtractor = (item) => String(item.id);
+const renderAnnouncementItem = ({ item }) => <AnnouncementCard item={item} />;
+
 export default function AnnouncementsTab() {
   const [activeType, setActiveType] = useState("All");
   const [activeScope, setActiveScope] = useState("All");
@@ -61,7 +65,6 @@ export default function AnnouncementsTab() {
   React.useEffect(() => {
     const fetchAnnouncements = async () => {
       try {
-        const { listAnnouncements } = require("../../services/communicationService");
         const res = await listAnnouncements();
         
         // Map backend to UI schema
@@ -147,8 +150,8 @@ export default function AnnouncementsTab() {
       <FlatList
         style={{ flex: 1 }}
         data={filtered}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => <AnnouncementCard item={item} />}
+        keyExtractor={announcementKeyExtractor}
+        renderItem={renderAnnouncementItem}
         initialNumToRender={6}
         maxToRenderPerBatch={6}
         windowSize={7}

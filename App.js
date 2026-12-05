@@ -12,19 +12,19 @@ import SplashScreen from './src/screens/SplashScreen';
 export default function App() {
   const [isSplashVisible, setIsSplashVisible] = useState(true);
 
-  if (isSplashVisible) {
-    return <SplashScreen onFinish={() => setIsSplashVisible(false)} />;
-  }
-
   return (
-      <SafeAreaProvider>
-        <UserProvider>
+    <SafeAreaProvider>
+      <UserProvider>
+        {isSplashVisible ? (
+          <SplashScreen onFinish={() => setIsSplashVisible(false)} />
+        ) : (
           <NotificationProvider>
             <NavigationContainer>
               <RootNavigator />
             </NavigationContainer>
           </NotificationProvider>
-        </UserProvider>
-      </SafeAreaProvider>
+        )}
+      </UserProvider>
+    </SafeAreaProvider>
   );
 }

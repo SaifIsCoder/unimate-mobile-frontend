@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   View,
   Text,
@@ -101,14 +101,15 @@ const Pressable = ({ onPress, style, children }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // DATE STRIP — month nav + scrollable day chips (Monday - Sunday)
 // ─────────────────────────────────────────────────────────────────────────────
-const DateStrip = ({
+const DateStrip = React.memo(function DateStrip({
   selectedDay,
   setSelectedDay,
   month,
   onPrevMonth,
   onNextMonth,
   weekDays,
-}) => (
+}) {
+  return (
   <View style={stripStyles.container}>
     {/* Month navigation */}
     <View style={stripStyles.monthRow}>
@@ -163,12 +164,13 @@ const DateStrip = ({
       })}
     </ScrollView>
   </View>
-);
+  );
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CLASS CARD
 // ─────────────────────────────────────────────────────────────────────────────
-const ClassCard = ({ item, index, total }) => {
+const ClassCard = React.memo(function ClassCard({ item, index, total }) {
   const cfg = CLASS_STATUS[item.status] || CLASS_STATUS.next;
 
   const isNow = item.status === "now";
@@ -259,7 +261,7 @@ const ClassCard = ({ item, index, total }) => {
       </Pressable>
     </View>
   );
-};
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EMPTY STATE
@@ -423,39 +425,56 @@ export default function ScheduleScreen() {
     aiBrief.refresh?.();
   };
 
-  const handleSelectViewMode = (mode) => {
-    if (mode === viewMode) return;
-    setLoading(true);
-    setError(null);
-    setViewMode(mode);
-  };
+  const handleSelectViewMode = useCallback((mode) => {
+    setViewMode((prev) => {
+      if (prev === mode) return prev;
+      setLoading(true);
+      setError(null);
+      return mode;
+    });
+  }, []);
 
-  const handleSelectDate = (date) => {
+  const handleSelectDate = useCallback((date) => {
     setLoading(true);
     setError(null);
     setSelectedDate(date);
-  };
+  }, []);
 
-  const weekDays = Array.from({ length: 7 }).map((_, i) => {
-    const d = addDays(currentWeekStart, i);
-    return {
-      date: d,
-      name: format(d, "EEE"),
-      num: format(d, "d"),
-    };
-  });
-
-  const selectedDayIndex = weekDays.findIndex((d) =>
-    isSameDay(d.date, selectedDate)
+  const weekDays = useMemo(
+    () =>
+      Array.from({ length: 7 }).map((_, i) => {
+        const d = addDays(currentWeekStart, i);
+        return {
+          date: d,
+          name: format(d, "EEE"),
+          num: format(d, "d"),
+        };
+      }),
+    [currentWeekStart]
   );
 
-  const handlePrevWeek = () =>
-    setCurrentWeekStart(addDays(currentWeekStart, -7));
-  const handleNextWeek = () =>
-    setCurrentWeekStart(addDays(currentWeekStart, 7));
+  const selectedDayIndex = useMemo(
+    () => weekDays.findIndex((d) => isSameDay(d.date, selectedDate)),
+    [weekDays, selectedDate]
+  );
 
-  const monthLabel = format(currentWeekStart, "MMMM yyyy");
-  const cancelledCount = classes.filter((c) => c.status === "cancelled").length;
+  const handlePrevWeek = useCallback(
+    () => setCurrentWeekStart((prev) => addDays(prev, -7)),
+    []
+  );
+  const handleNextWeek = useCallback(
+    () => setCurrentWeekStart((prev) => addDays(prev, 7)),
+    []
+  );
+
+  const monthLabel = useMemo(
+    () => format(currentWeekStart, "MMMM yyyy"),
+    [currentWeekStart]
+  );
+  const cancelledCount = useMemo(
+    () => classes.filter((c) => c.status === "cancelled").length,
+    [classes]
+  );
   const activeCount = classes.length - cancelledCount;
 
   return (
