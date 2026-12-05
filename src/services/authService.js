@@ -8,6 +8,7 @@ import {
   setUserProfile,
   getUserProfile,
   getAccessToken,
+  getRefreshToken,
 } from "./apiClient";
 import {
   EMAIL_REGEX,
@@ -138,7 +139,11 @@ export const setUserPassword = async (newPassword) => {
  */
 export const logoutUser = async () => {
   try {
-    await apiRequest(API_ENDPOINTS.AUTH.LOGOUT, { method: "POST" }).catch(() => {});
+    const refreshToken = await getRefreshToken();
+    await apiRequest(API_ENDPOINTS.AUTH.LOGOUT, {
+      method: "POST",
+      ...(refreshToken ? { body: JSON.stringify({ refreshToken }) } : {}),
+    }).catch(() => {});
   } finally {
     await clearTokens();
   }

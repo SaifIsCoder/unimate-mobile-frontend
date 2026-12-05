@@ -59,7 +59,17 @@ web-build/
 # Environment variables
 .env
 .env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Signing & mobile credentials (preserve eas.json, app.config.js, CI configs)
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
 
 # Temporary files
 *.log

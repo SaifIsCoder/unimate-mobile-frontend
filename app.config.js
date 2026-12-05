@@ -1,3 +1,7 @@
+const isDevBuild =
+  process.env.EAS_BUILD_PROFILE === "development" ||
+  process.env.APP_ENV === "development";
+
 module.exports = {
   expo: {
     owner: "saif.dev",
@@ -30,7 +34,7 @@ module.exports = {
       },
       edgeToEdgeEnabled: true,
       runtimeVersion: "1.0.0",
-      usesCleartextTraffic: true
+      usesCleartextTraffic: isDevBuild
     },
     web: {
       favicon: "./assets/images/icon.png"

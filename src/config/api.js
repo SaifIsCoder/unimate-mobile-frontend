@@ -134,7 +134,7 @@ export const API_ENDPOINTS = {
     SMART_SCHEDULE: `${API_BASE_URL}/api/${API_VERSION}/ai/smart-schedule`,
     SKILL_TRENDS: `${API_BASE_URL}/api/${API_VERSION}/ai/skill-trends`,
     ANNOUNCEMENTS_SUMMARY: `${API_BASE_URL}/api/${API_VERSION}/ai/announcements/summary`,
-    BRIEF: (topic) => `${API_BASE_URL}/api/${API_VERSION}/ai/brief?topic=${topic}`,
+    BRIEF: (topic) => `${API_BASE_URL}/api/${API_VERSION}/ai/brief?topic=${encodeURIComponent(topic)}`,
   },
   UPLOADS: {
     ROOT: `${API_BASE_URL}/api/${API_VERSION}/uploads`,
