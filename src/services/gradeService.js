@@ -27,7 +27,8 @@ export const getMyGradesSummary = async () => {
 };
 
 export const getMyAllSemesters = async () => {
-  const endpoint = API_ENDPOINTS.GRADES.ALL_SEMESTERS || API_ENDPOINTS.GRADES.MY_ALL_SEMESTERS;
+  const endpoint =
+    API_ENDPOINTS.GRADES.ALL_SEMESTERS || API_ENDPOINTS.GRADES.MY_ALL_SEMESTERS;
   const res = await apiRequest(endpoint);
   return res?.data || {};
 };

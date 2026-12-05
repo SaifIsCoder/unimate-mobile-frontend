@@ -3,12 +3,12 @@
 // optional Header. Collapses the `<View><Background /><Header .../>...` wrapper
 // repeated across most screens.
 
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS } from '../../theme';
-import Background from './Background';
-import Header from './Header';
+import React from "react";
+import { View, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { COLORS } from "../../theme";
+import Background from "./Background";
+import Header from "./Header";
 
 export const ScreenScaffold = ({
   children,

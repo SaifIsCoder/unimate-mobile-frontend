@@ -23,7 +23,6 @@ const SCOPE_CONFIG = {
 const TYPE_FILTERS = ["All", "important", "event", "general"];
 const SCOPE_FILTERS = ["All", "class", "department"];
 
-
 const AnnouncementCard = React.memo(function AnnouncementCard({ item }) {
   const cfg = TYPE_CONFIG[item.type] || TYPE_CONFIG.general;
   const scopeCfg = SCOPE_CONFIG[item.scope] || SCOPE_CONFIG.department;
@@ -41,9 +40,7 @@ const AnnouncementCard = React.memo(function AnnouncementCard({ item }) {
           <Text style={[s.tagText, { color: cfg.color }]}>{cfg.label}</Text>
         </View>
         <View style={[s.tag, { backgroundColor: scopeCfg.color + "18" }]}>
-          <Text style={[s.tagText, { color: scopeCfg.color }]}>
-            {scopeCfg.label}
-          </Text>
+          <Text style={[s.tagText, { color: scopeCfg.color }]}>{scopeCfg.label}</Text>
         </View>
       </View>
       <Text style={s.message}>{item.message}</Text>
@@ -66,9 +63,9 @@ export default function AnnouncementsTab() {
     const fetchAnnouncements = async () => {
       try {
         const res = await listAnnouncements();
-        
+
         // Map backend to UI schema
-        const mapped = res.map(a => ({
+        const mapped = res.map((a) => ({
           id: String(a.id),
           type: a.type || "general", // "important", "event", "general"
           scope: a.scope || "department", // "class", "department"
@@ -77,7 +74,7 @@ export default function AnnouncementsTab() {
           date: new Date(a.created_at).toLocaleDateString(),
           image: null,
         }));
-        
+
         setAnnouncements(mapped);
       } catch (err) {
         console.error(err);
@@ -95,7 +92,7 @@ export default function AnnouncementsTab() {
         const sc = activeScope === "All" || a.scope === activeScope;
         return t && sc;
       }),
-    [announcements, activeType, activeScope],
+    [announcements, activeType, activeScope]
   );
 
   if (loading) {
@@ -164,7 +161,12 @@ export default function AnnouncementsTab() {
         }
         ListEmptyComponent={
           <View style={s.empty}>
-            <MaterialIcons name="mail-outline" size={36} color={COLORS.textTertiary} style={s.emptyIcon} />
+            <MaterialIcons
+              name="mail-outline"
+              size={36}
+              color={COLORS.textTertiary}
+              style={s.emptyIcon}
+            />
             <Text style={s.emptyTitle}>No Announcements</Text>
             <Text style={s.emptySub}>No announcements match your filters.</Text>
           </View>
@@ -173,4 +175,3 @@ export default function AnnouncementsTab() {
     </View>
   );
 }
-

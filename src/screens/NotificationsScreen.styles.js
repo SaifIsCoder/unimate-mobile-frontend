@@ -1,18 +1,18 @@
-import { StyleSheet } from 'react-native';
-import { COLORS, RADIUS, FONT } from '../theme';
+import { StyleSheet } from "react-native";
+import { COLORS, RADIUS, FONT } from "../theme";
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg, paddingVertical: 16 },
 
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
 
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
 
   pageTitle: {
     fontSize: 22,
@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
 
   unreadBadge: {
     backgroundColor: COLORS.primary3,
@@ -44,8 +44,8 @@ export const styles = StyleSheet.create({
 
   // ── Priority section header ────────────────────────────────────────────────
   priorityHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     paddingHorizontal: 16,
     paddingTop: 12,
@@ -57,7 +57,7 @@ export const styles = StyleSheet.create({
   priorityLabel: {
     fontSize: 11,
     fontWeight: FONT.semiBold,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
 
@@ -71,10 +71,10 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     borderLeftWidth: 3,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
-    position: 'relative',
-    shadowColor: '#000',
+    position: "relative",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -82,11 +82,11 @@ export const styles = StyleSheet.create({
   },
 
   notifCardUnread: {
-    borderColor: '#DDE0F5',
+    borderColor: "#DDE0F5",
   },
 
   unreadDot: {
-    position: 'absolute',
+    position: "absolute",
     top: 6,
     left: 4,
     width: 6,
@@ -99,17 +99,17 @@ export const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     flexShrink: 0,
   },
 
   notifBody: { flex: 1 },
 
   notifTitleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 2,
   },
 
@@ -134,7 +134,7 @@ export const styles = StyleSheet.create({
   },
 
   priorityTag: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     paddingHorizontal: 6,
     paddingVertical: 2.5,
     borderRadius: RADIUS.sm,
@@ -148,8 +148,8 @@ export const styles = StyleSheet.create({
 
   // ── Empty state ────────────────────────────────────────────────────────────
   emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: 40,
   },
 
@@ -165,7 +165,7 @@ export const styles = StyleSheet.create({
   emptySub: {
     fontSize: 12,
     color: COLORS.textSecondary,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 18,
   },
 });

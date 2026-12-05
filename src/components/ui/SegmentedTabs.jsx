@@ -4,9 +4,9 @@
 //
 // `tabs` is an array of { key, label }.
 
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS, FONT } from '../../theme';
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { COLORS, FONT } from "../../theme";
 
 export const SegmentedTabs = ({ tabs = [], active, onChange, style }) => (
   <View style={[styles.wrap, style]}>
@@ -21,9 +21,7 @@ export const SegmentedTabs = ({ tabs = [], active, onChange, style }) => (
           accessibilityRole="tab"
           accessibilityState={{ selected: isActive }}
         >
-          <Text style={[styles.label, isActive && styles.labelActive]}>
-            {tab.label}
-          </Text>
+          <Text style={[styles.label, isActive && styles.labelActive]}>{tab.label}</Text>
         </TouchableOpacity>
       );
     })}
@@ -32,10 +30,10 @@ export const SegmentedTabs = ({ tabs = [], active, onChange, style }) => (
 
 const styles = StyleSheet.create({
   wrap: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginHorizontal: 16,
     marginBottom: 14,
-    backgroundColor: COLORS.card + '95',
+    backgroundColor: COLORS.card + "95",
     borderRadius: 50,
     padding: 3,
     borderWidth: 1,
@@ -45,7 +43,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     borderRadius: 50,
-    alignItems: 'center',
+    alignItems: "center",
   },
   tabActive: {
     backgroundColor: COLORS.primary,
@@ -61,7 +59,7 @@ const styles = StyleSheet.create({
     color: COLORS.textTertiary,
   },
   labelActive: {
-    color: '#fff',
+    color: "#fff",
   },
 });
 

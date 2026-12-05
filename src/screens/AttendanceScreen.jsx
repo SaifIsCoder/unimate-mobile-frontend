@@ -18,10 +18,7 @@ import { COLORS, RADIUS } from "../theme";
 import Header from "../components/layout/Header";
 import Background from "../components/layout/Background";
 import { FilterPill } from "../components/ui";
-import {
-  getMyAttendance,
-  getMyAttendanceHistory,
-} from "../services/attendanceService";
+import { getMyAttendance, getMyAttendanceHistory } from "../services/attendanceService";
 import { s } from "./AttendanceScreen.styles";
 
 const STATUS_FILTERS = ["All", "Critical", "Warning", "Safe"];
@@ -52,14 +49,12 @@ const getAttendanceStatus = (pct) => {
 const SubjectRow = React.memo(function SubjectRow({ subject, onSelect }) {
   const pct = Math.round(subject.pct);
   const st = getAttendanceStatus(pct);
-  const needed = subject.classesNeeded || Math.max(0, Math.ceil(0.75 * subject.total - subject.attended));
+  const needed =
+    subject.classesNeeded ||
+    Math.max(0, Math.ceil(0.75 * subject.total - subject.attended));
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={() => onSelect(subject)}
-      style={s.row}
-    >
+    <TouchableOpacity activeOpacity={0.8} onPress={() => onSelect(subject)} style={s.row}>
       <View style={[s.bar, { backgroundColor: st.text }]} />
       <View style={{ flex: 1 }}>
         <Text style={s.subName}>{subject.name}</Text>
@@ -67,9 +62,10 @@ const SubjectRow = React.memo(function SubjectRow({ subject, onSelect }) {
           {subject.code} · {subject.attended}/{subject.total} classes
           {needed > 0
             ? ` · need ${needed} more for 75% exam threshold`
-            : subject.remainingAbsences !== undefined && subject.remainingAbsences !== null
-            ? ` · ${subject.remainingAbsences} allowable absence(s) remaining`
-            : " · on track"}
+            : subject.remainingAbsences !== undefined &&
+                subject.remainingAbsences !== null
+              ? ` · ${subject.remainingAbsences} allowable absence(s) remaining`
+              : " · on track"}
         </Text>
 
         <View style={s.track}>
@@ -88,12 +84,7 @@ const SubjectRow = React.memo(function SubjectRow({ subject, onSelect }) {
 
       <View style={s.right}>
         <Text style={[s.pct, { color: st.text }]}>{pct}%</Text>
-        <View
-          style={[
-            s.badge,
-            { backgroundColor: st.bg, borderColor: st.border },
-          ]}
-        >
+        <View style={[s.badge, { backgroundColor: st.bg, borderColor: st.border }]}>
           <Text style={[s.badgeText, { color: st.text }]}>{st.label}</Text>
         </View>
         <Text style={{ fontSize: 9, color: COLORS.primary, marginTop: 2 }}>
@@ -116,7 +107,7 @@ const loadAttendanceRecords = async () => {
     pct: Number(c.attendance_percentage || 0),
     classesNeeded: c.classes_needed_for_eligibility,
     remainingAbsences: c.remaining_allowable_absences,
-    eligible: c.eligible_for_exam ?? (c.attendance_percentage >= 75),
+    eligible: c.eligible_for_exam ?? c.attendance_percentage >= 75,
   }));
   return { res, mapped };
 };
@@ -281,24 +272,17 @@ export default function AttendanceScreen() {
                 paddingVertical: 5,
                 borderRadius: 99,
                 backgroundColor:
-                  summaryData.eligible_for_exam !== false
-                    ? "#D1FAE5"
-                    : "#FEE2E2",
+                  summaryData.eligible_for_exam !== false ? "#D1FAE5" : "#FEE2E2",
                 borderWidth: 1,
                 borderColor:
-                  summaryData.eligible_for_exam !== false
-                    ? "#A7F3D0"
-                    : "#FECACA",
+                  summaryData.eligible_for_exam !== false ? "#A7F3D0" : "#FECACA",
               }}
             >
               <Text
                 style={{
                   fontSize: 11,
                   fontWeight: "700",
-                  color:
-                    summaryData.eligible_for_exam !== false
-                      ? "#059669"
-                      : "#DC2626",
+                  color: summaryData.eligible_for_exam !== false ? "#059669" : "#DC2626",
                 }}
               >
                 {summaryData.eligible_for_exam !== false
@@ -318,16 +302,28 @@ export default function AttendanceScreen() {
             }}
           >
             <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-              Lectures: <Text style={{ fontWeight: "700", color: COLORS.textPrimary }}>{summaryData.total_lectures || 0}</Text>
+              Lectures:{" "}
+              <Text style={{ fontWeight: "700", color: COLORS.textPrimary }}>
+                {summaryData.total_lectures || 0}
+              </Text>
             </Text>
             <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-              Present: <Text style={{ fontWeight: "700", color: "#059669" }}>{summaryData.total_present || 0}</Text>
+              Present:{" "}
+              <Text style={{ fontWeight: "700", color: "#059669" }}>
+                {summaryData.total_present || 0}
+              </Text>
             </Text>
             <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-              Absent: <Text style={{ fontWeight: "700", color: "#DC2626" }}>{summaryData.total_absent || 0}</Text>
+              Absent:{" "}
+              <Text style={{ fontWeight: "700", color: "#DC2626" }}>
+                {summaryData.total_absent || 0}
+              </Text>
             </Text>
             <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
-              Leaves: <Text style={{ fontWeight: "700", color: "#D97706" }}>{summaryData.total_leaves || 0}</Text>
+              Leaves:{" "}
+              <Text style={{ fontWeight: "700", color: "#D97706" }}>
+                {summaryData.total_leaves || 0}
+              </Text>
             </Text>
           </View>
         </View>
@@ -348,9 +344,7 @@ export default function AttendanceScreen() {
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-            {errorMsg}
-          </Text>
+          <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{errorMsg}</Text>
           <TouchableOpacity onPress={onRefresh}>
             <Text
               style={{
@@ -384,9 +378,7 @@ export default function AttendanceScreen() {
       </ScrollView>
 
       {loading ? (
-        <View
-          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-        >
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color={COLORS.primary} />
           <Text style={{ color: COLORS.textSecondary, marginTop: 10 }}>
             Loading attendance records...
@@ -419,11 +411,7 @@ export default function AttendanceScreen() {
           }
           ListEmptyComponent={
             <View style={s.emptyWrap}>
-              <MaterialIcons
-                name="fact-check"
-                size={36}
-                color={COLORS.textTertiary}
-              />
+              <MaterialIcons name="fact-check" size={36} color={COLORS.textTertiary} />
               <Text style={s.emptyTitle}>No subjects found</Text>
               <Text style={s.emptySub}>
                 {statusFilter === "All"
@@ -514,17 +502,11 @@ export default function AttendanceScreen() {
               </View>
             ) : historyError ? (
               <View style={{ paddingVertical: 30, alignItems: "center" }}>
-                <Text style={{ color: "#DC2626", fontSize: 13 }}>
-                  {historyError}
-                </Text>
+                <Text style={{ color: "#DC2626", fontSize: 13 }}>{historyError}</Text>
               </View>
             ) : historyList.length === 0 ? (
               <View style={{ paddingVertical: 40, alignItems: "center" }}>
-                <MaterialIcons
-                  name="history"
-                  size={36}
-                  color={COLORS.textTertiary}
-                />
+                <MaterialIcons name="history" size={36} color={COLORS.textTertiary} />
                 <Text
                   style={{
                     fontSize: 14,
@@ -540,10 +522,7 @@ export default function AttendanceScreen() {
                 </Text>
               </View>
             ) : (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                style={{ marginTop: 10 }}
-              >
+              <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: 10 }}>
                 {historyList.map((rec, idx) => {
                   const status = (rec.status || "present").toLowerCase();
                   const isPresent = status === "present";
@@ -553,17 +532,17 @@ export default function AttendanceScreen() {
                   const tagBg = isPresent
                     ? "#D1FAE5"
                     : isAbsent
-                    ? "#FEE2E2"
-                    : isLeave
-                    ? "#FEF3C7"
-                    : "#EFF6FF";
+                      ? "#FEE2E2"
+                      : isLeave
+                        ? "#FEF3C7"
+                        : "#EFF6FF";
                   const tagColor = isPresent
                     ? "#059669"
                     : isAbsent
-                    ? "#DC2626"
-                    : isLeave
-                    ? "#D97706"
-                    : "#2563EB";
+                      ? "#DC2626"
+                      : isLeave
+                        ? "#D97706"
+                        : "#2563EB";
 
                   const sessionDate = rec.date
                     ? new Date(rec.date).toLocaleDateString(undefined, {
@@ -603,7 +582,9 @@ export default function AttendanceScreen() {
                             marginTop: 2,
                           }}
                         >
-                          {rec.topic ? `Topic: ${rec.topic}` : `Lecture Session ${idx + 1}`}
+                          {rec.topic
+                            ? `Topic: ${rec.topic}`
+                            : `Lecture Session ${idx + 1}`}
                         </Text>
                       </View>
 

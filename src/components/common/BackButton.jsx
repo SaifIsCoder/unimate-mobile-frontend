@@ -3,16 +3,16 @@
 // (Profile's gradient hero, Notifications, CreateCommunityPost). Screens that do
 // use Header should pass `showBack` instead.
 
-import React from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialIcons } from '@expo/vector-icons';
-import { COLORS } from '../../theme';
+import React from "react";
+import { TouchableOpacity, StyleSheet } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { COLORS } from "../../theme";
 
-export const BackButton = ({ onPress, variant = 'default', style }) => {
+export const BackButton = ({ onPress, variant = "default", style }) => {
   const navigation = useNavigation();
   const handlePress = () => (onPress ? onPress() : navigation.goBack());
-  const isLight = variant === 'light';
+  const isLight = variant === "light";
 
   return (
     <TouchableOpacity
@@ -41,13 +41,13 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   // For use over gradients (Profile hero)
   btnLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    borderColor: "rgba(255, 255, 255, 0.35)",
   },
 });
 

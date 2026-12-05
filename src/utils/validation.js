@@ -9,7 +9,9 @@ export const STRONG_PASSWORD_REGEX =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
 
 export const normalizeEmail = (email) =>
-  String(email || '').trim().toLowerCase();
+  String(email || "")
+    .trim()
+    .toLowerCase();
 
 export const isValidEmail = (email) => EMAIL_REGEX.test(email);
 

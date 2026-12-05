@@ -1,7 +1,7 @@
 // ─── AI BRIEF CARD ────────────────────────────────────────────────────────────
 // Gradient "AI insight" card. Accepts either a string or { summary, tags }.
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,13 +11,13 @@ import {
   LayoutAnimation,
   Platform,
   UIManager,
-} from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS } from '../../theme';
+} from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { COLORS } from "../../theme";
 
 // Required for LayoutAnimation on the old Android architecture; a no-op elsewhere.
-if (Platform.OS === 'android') {
+if (Platform.OS === "android") {
   UIManager.setLayoutAnimationEnabledExperimental?.(true);
 }
 
@@ -56,6 +56,7 @@ const Skeleton = () => {
 
 export const AIBriefCard = ({
   data,
+  label,
   loading = false,
   error = null,
   onRetry,
@@ -64,7 +65,9 @@ export const AIBriefCard = ({
 }) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
 
-  const summary = typeof data === 'string' ? data : data?.summary;
+  const summary = typeof data === "string" ? data : data?.summary;
+  const headerLabel =
+    label || (typeof data === "object" && data?.label) || "AI INSIGHT · TODAY";
   const tags = Array.isArray(data?.tags) ? data.tags : [];
 
   // Collapsing is only meaningful once there is content to hide
@@ -90,21 +93,19 @@ export const AIBriefCard = ({
           activeOpacity={canCollapse ? 0.8 : 1}
           onPress={canCollapse ? toggle : undefined}
           disabled={!canCollapse}
-          accessibilityRole={canCollapse ? 'button' : undefined}
+          accessibilityRole={canCollapse ? "button" : undefined}
           accessibilityLabel={
-            canCollapse
-              ? `AI insight, ${expanded ? 'expanded' : 'collapsed'}`
-              : undefined
+            canCollapse ? `AI insight, ${expanded ? "expanded" : "collapsed"}` : undefined
           }
           style={styles.headerRow}
         >
           <View style={styles.iconWrap}>
             <MaterialIcons name="psychology" size={14} color="#FFFFFF" />
           </View>
-          <Text style={styles.label}>AI INSIGHT · TODAY</Text>
+          <Text style={styles.label}>{headerLabel}</Text>
           {canCollapse && (
             <MaterialIcons
-              name={expanded ? 'expand-less' : 'expand-more'}
+              name={expanded ? "expand-less" : "expand-more"}
               size={20}
               color="#FFFFFF"
             />
@@ -134,11 +135,7 @@ export const AIBriefCard = ({
                 {tags.map((tag) => (
                   <View key={tag} style={styles.tag}>
                     <View style={styles.tagContent}>
-                      <MaterialIcons
-                        name="auto-awesome"
-                        size={10}
-                        color="#FFFFFF"
-                      />
+                      <MaterialIcons name="auto-awesome" size={10} color="#FFFFFF" />
                       <Text style={styles.tagText}>{tag}</Text>
                     </View>
                   </View>
@@ -160,25 +157,25 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 10,
     elevation: 5,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   card: {
     borderRadius: 18,
     padding: 16,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   glowCircle: {
-    position: 'absolute',
+    position: "absolute",
     width: 130,
     height: 130,
     borderRadius: 65,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
     top: -40,
     right: -40,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 10,
   },
@@ -186,17 +183,17 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: "rgba(255, 255, 255, 0.35)",
   },
   label: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: "700",
+    color: "#FFFFFF",
     letterSpacing: 1,
   },
 
@@ -204,59 +201,59 @@ const styles = StyleSheet.create({
   skeletonBar: {
     height: 11,
     borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: "rgba(255, 255, 255, 0.35)",
   },
-  skeletonBarShort: { width: '65%' },
+  skeletonBarShort: { width: "65%" },
 
   errorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   errorText: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '500',
-    color: '#FFFFFF',
+    fontWeight: "500",
+    color: "#FFFFFF",
   },
   retryText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    textDecorationLine: 'underline',
+    fontWeight: "700",
+    color: "#FFFFFF",
+    textDecorationLine: "underline",
   },
   body: {
     fontSize: 13,
-    fontWeight: '500',
-    color: '#FFFFFF',
+    fontWeight: "500",
+    color: "#FFFFFF",
     lineHeight: 20,
-    textShadowColor: 'rgba(0, 0, 0, 0.1)',
+    textShadowColor: "rgba(0, 0, 0, 0.1)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 1,
   },
   tagsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 6,
     marginTop: 12,
   },
   tag: {
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
     borderRadius: 99,
     paddingHorizontal: 10,
     paddingVertical: 3.5,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: "rgba(255, 255, 255, 0.12)",
   },
   tagContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   tagText: {
     fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: "700",
+    color: "#FFFFFF",
   },
 });
 

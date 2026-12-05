@@ -2,34 +2,34 @@
 // All notification enums, configs, and validators.
 // Single source of truth — no magic strings in screens.
 
-import { COLORS } from '../theme';
+import { COLORS } from "../theme";
 
 // ── Notification Types ───────────────────────────────────────────────────────
 export const NOTIFICATION_TYPES = {
-  EVENT: 'event',
-  GENERAL: 'general',
-  IMPORTANT: 'important',
+  EVENT: "event",
+  GENERAL: "general",
+  IMPORTANT: "important",
 };
 
 // ── Scopes ───────────────────────────────────────────────────────────────────
 export const NOTIFICATION_SCOPES = {
-  CLASS: 'class',
-  DEPARTMENT: 'department',
+  CLASS: "class",
+  DEPARTMENT: "department",
 };
 
 // ── Priorities ───────────────────────────────────────────────────────────────
 export const NOTIFICATION_PRIORITIES = {
-  LOW: 'LOW',
-  MEDIUM: 'MEDIUM',
-  HIGH: 'HIGH',
-  CRITICAL: 'CRITICAL',
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  CRITICAL: "CRITICAL",
 };
 
 // ── Entity Types ─────────────────────────────────────────────────────────────
 export const ENTITY_TYPES = {
-  TASK: 'task',
-  ANNOUNCEMENT: 'announcement',
-  GRADE: 'grade',
+  TASK: "task",
+  ANNOUNCEMENT: "announcement",
+  GRADE: "grade",
 };
 
 // ── Priority → UI Config ─────────────────────────────────────────────────────
@@ -37,39 +37,39 @@ export const ENTITY_TYPES = {
 export const PRIORITY_CONFIG = {
   CRITICAL: {
     color: COLORS.red,
-    bgColor: '#FFF5F5',
+    bgColor: "#FFF5F5",
     borderColor: COLORS.red,
-    icon: 'error',
-    label: 'Critical',
+    icon: "error",
+    label: "Critical",
   },
   HIGH: {
     color: COLORS.orange,
-    bgColor: '#FEF9F0',
+    bgColor: "#FEF9F0",
     borderColor: COLORS.orange,
-    icon: 'priority-high',
-    label: 'High Priority',
+    icon: "priority-high",
+    label: "High Priority",
   },
   MEDIUM: {
     color: COLORS.primary,
-    bgColor: '#FAFBFF',
+    bgColor: "#FAFBFF",
     borderColor: COLORS.primary,
-    icon: 'notifications-active',
-    label: 'Medium',
+    icon: "notifications-active",
+    label: "Medium",
   },
   LOW: {
     color: COLORS.textTertiary,
     bgColor: COLORS.card,
     borderColor: COLORS.border,
-    icon: 'notifications-none',
-    label: 'Low',
+    icon: "notifications-none",
+    label: "Low",
   },
 };
 
 // ── Type → Title Mapping (for announcements) ─────────────────────────────────
 export const ANNOUNCEMENT_TYPE_TITLES = {
-  important: 'Important Announcement',
-  event: 'Upcoming Event',
-  general: 'Notice',
+  important: "Important Announcement",
+  event: "Upcoming Event",
+  general: "Notice",
 };
 
 // ── Type → Priority Mapping (for announcements) ─────────────────────────────
@@ -81,9 +81,9 @@ export const ANNOUNCEMENT_PRIORITY_MAP = {
 
 // ── Entity Type → Icon Mapping ───────────────────────────────────────────────
 export const ENTITY_ICON_MAP = {
-  task: 'assignment',
-  announcement: 'campaign',
-  grade: 'school',
+  task: "assignment",
+  announcement: "campaign",
+  grade: "school",
 };
 
 // ── Safe Validators ──────────────────────────────────────────────────────────

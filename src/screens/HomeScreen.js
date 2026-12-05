@@ -144,7 +144,10 @@ const getAttendanceStatus = (pct) => {
   return null;
 };
 
-const AttendanceAlert = React.memo(function AttendanceAlert({ navigation, attendanceData }) {
+const AttendanceAlert = React.memo(function AttendanceAlert({
+  navigation,
+  attendanceData,
+}) {
   const atRisk = (attendanceData || [])
     .map((s) => ({
       ...s,
@@ -153,9 +156,9 @@ const AttendanceAlert = React.memo(function AttendanceAlert({ navigation, attend
       total: Math.max(1, Number((s.total_lectures ?? s.total ?? 1) - (s.leave ?? 0))),
       pct: Math.round(
         s.attendance_percentage ??
-          ((Number(s.present ?? s.attended ?? 0) /
+          (Number(s.present ?? s.attended ?? 0) /
             Math.max(1, Number(s.total_lectures ?? s.total ?? 1))) *
-            100)
+            100
       ),
     }))
     .filter((s) => getAttendanceStatus(s.pct));
@@ -186,9 +189,7 @@ const AttendanceAlert = React.memo(function AttendanceAlert({ navigation, attend
               <Text style={alertStyles.subName}>{s.name}</Text>
               <Text style={alertStyles.subMeta}>
                 {s.attended}/{s.total} classes
-                {needed > 0
-                  ? ` · need ${needed} more for 75% threshold`
-                  : " · on track"}
+                {needed > 0 ? ` · need ${needed} more for 75% threshold` : " · on track"}
               </Text>
 
               <View style={alertStyles.track}>
@@ -206,9 +207,7 @@ const AttendanceAlert = React.memo(function AttendanceAlert({ navigation, attend
             </View>
 
             <View style={alertStyles.right}>
-              <Text style={[alertStyles.pct, { color: st.color }]}>
-                {s.pct}%
-              </Text>
+              <Text style={[alertStyles.pct, { color: st.color }]}>{s.pct}%</Text>
               <View
                 style={[
                   alertStyles.badge,
@@ -233,135 +232,126 @@ const AttendanceAlert = React.memo(function AttendanceAlert({ navigation, attend
 
 const TasksSection = React.memo(function TasksSection({ navigation, tasks }) {
   return (
-  <View style={taskStyles.wrap}>
-    <View style={taskStyles.titleRow}>
-      <Text style={taskStyles.sectionTitle}>Pending Tasks &amp; Assignments</Text>
-      <TouchableOpacity onPress={() => navigation.navigate("Tasks")}>
-        <Text style={taskStyles.seeAll}>See all →</Text>
-      </TouchableOpacity>
-    </View>
-
-    {tasks.length === 0 ? (
-      <View style={{ paddingVertical: 18, alignItems: "center" }}>
-        <MaterialIcons name="done-all" size={24} color={COLORS.textTertiary} />
-        <Text style={{ color: "#6b7280", marginTop: 4, fontSize: 13 }}>
-          All caught up! No pending assignments.
-        </Text>
-      </View>
-    ) : (
-      tasks.slice(0, 3).map((task) => (
-        <TouchableOpacity
-          key={task.id}
-          onPress={() => navigation.navigate("Tasks")}
-          activeOpacity={0.8}
-        >
-          <View style={taskStyles.card}>
-            <View
-              style={[
-                taskStyles.urgentDot,
-                {
-                  backgroundColor:
-                    task.priority === "high" || task.priority === "critical"
-                      ? "#ef4444"
-                      : "#94a3b8",
-                },
-              ]}
-            />
-            <View style={{ flex: 1 }}>
-              <Text style={taskStyles.taskTitle}>{task.title}</Text>
-              <Text style={taskStyles.taskMeta}>
-                {task.subject || task.course} · Due:{" "}
-                {task.due ? new Date(task.due).toLocaleDateString() : "TBA"}
-              </Text>
-            </View>
-            {(task.priority === "high" || task.priority === "critical") && (
-              <View style={taskStyles.urgentBadge}>
-                <Text style={taskStyles.urgentText}>Urgent</Text>
-              </View>
-            )}
-          </View>
+    <View style={taskStyles.wrap}>
+      <View style={taskStyles.titleRow}>
+        <Text style={taskStyles.sectionTitle}>Pending Tasks &amp; Assignments</Text>
+        <TouchableOpacity onPress={() => navigation.navigate("Tasks")}>
+          <Text style={taskStyles.seeAll}>See all →</Text>
         </TouchableOpacity>
-      ))
-    )}
-  </View>
+      </View>
+
+      {tasks.length === 0 ? (
+        <View style={{ paddingVertical: 18, alignItems: "center" }}>
+          <MaterialIcons name="done-all" size={24} color={COLORS.textTertiary} />
+          <Text style={{ color: "#6b7280", marginTop: 4, fontSize: 13 }}>
+            All caught up! No pending assignments.
+          </Text>
+        </View>
+      ) : (
+        tasks.slice(0, 3).map((task) => (
+          <TouchableOpacity
+            key={task.id}
+            onPress={() => navigation.navigate("Tasks")}
+            activeOpacity={0.8}
+          >
+            <View style={taskStyles.card}>
+              <View
+                style={[
+                  taskStyles.urgentDot,
+                  {
+                    backgroundColor:
+                      task.priority === "high" || task.priority === "critical"
+                        ? "#ef4444"
+                        : "#94a3b8",
+                  },
+                ]}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={taskStyles.taskTitle}>{task.title}</Text>
+                <Text style={taskStyles.taskMeta}>
+                  {task.subject || task.course} · Due:{" "}
+                  {task.due ? new Date(task.due).toLocaleDateString() : "TBA"}
+                </Text>
+              </View>
+              {(task.priority === "high" || task.priority === "critical") && (
+                <View style={taskStyles.urgentBadge}>
+                  <Text style={taskStyles.urgentText}>Urgent</Text>
+                </View>
+              )}
+            </View>
+          </TouchableOpacity>
+        ))
+      )}
+    </View>
   );
 });
 
 const UpcomingSection = React.memo(function UpcomingSection({ navigation, events }) {
   return (
-  <View style={eventStyles.wrap}>
-    <View style={eventStyles.titleRow}>
-      <Text style={eventStyles.sectionTitle}>Upcoming Events</Text>
-      <TouchableOpacity onPress={() => navigation.navigate("Events")}>
-        <Text style={eventStyles.seeAll}>See all →</Text>
-      </TouchableOpacity>
-    </View>
-
-    {events.length === 0 ? (
-      <View style={{ paddingVertical: 14, alignItems: "center" }}>
-        <MaterialIcons name="event-busy" size={22} color={COLORS.textTertiary} />
-        <Text style={{ color: "#6b7280", marginTop: 4, fontSize: 13 }}>
-          No upcoming university events scheduled.
-        </Text>
+    <View style={eventStyles.wrap}>
+      <View style={eventStyles.titleRow}>
+        <Text style={eventStyles.sectionTitle}>Upcoming Events</Text>
+        <TouchableOpacity onPress={() => navigation.navigate("Events")}>
+          <Text style={eventStyles.seeAll}>See all →</Text>
+        </TouchableOpacity>
       </View>
-    ) : (
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 10 }}
-        style={eventStyles.cardContainer}
-      >
-        {events.map((ev) => (
-          <TouchableOpacity
-            key={ev.id}
-            onPress={() => navigation.navigate("Events")}
-            activeOpacity={0.85}
-          >
-            <View
-              style={[
-                eventStyles.card,
-                { borderTopColor: ev.color || "#4f46e5" },
-              ]}
+
+      {events.length === 0 ? (
+        <View style={{ paddingVertical: 14, alignItems: "center" }}>
+          <MaterialIcons name="event-busy" size={22} color={COLORS.textTertiary} />
+          <Text style={{ color: "#6b7280", marginTop: 4, fontSize: 13 }}>
+            No upcoming university events scheduled.
+          </Text>
+        </View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 10 }}
+          style={eventStyles.cardContainer}
+        >
+          {events.map((ev) => (
+            <TouchableOpacity
+              key={ev.id}
+              onPress={() => navigation.navigate("Events")}
+              activeOpacity={0.85}
             >
-              <View
-                style={[
-                  eventStyles.iconCircle,
-                  { backgroundColor: ev.bg || "#eef2ff" },
-                ]}
-              >
-                <MaterialIcons
-                  name={ev.icon || "event"}
-                  size={18}
-                  color={ev.color || "#4f46e5"}
-                />
+              <View style={[eventStyles.card, { borderTopColor: ev.color || "#4f46e5" }]}>
+                <View
+                  style={[
+                    eventStyles.iconCircle,
+                    { backgroundColor: ev.bg || "#eef2ff" },
+                  ]}
+                >
+                  <MaterialIcons
+                    name={ev.icon || "event"}
+                    size={18}
+                    color={ev.color || "#4f46e5"}
+                  />
+                </View>
+                <Text style={eventStyles.evTitle} numberOfLines={1}>
+                  {ev.title}
+                </Text>
+                <Text style={eventStyles.evDate}>
+                  {ev.start_time
+                    ? `${new Date(ev.start_time).toLocaleDateString()} · ${new Date(
+                        ev.start_time
+                      ).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}`
+                    : ev.date || "Upcoming"}
+                </Text>
+                <View style={eventStyles.evLocRow}>
+                  <MaterialIcons name="place" size={12} color={COLORS.textTertiary} />
+                  <Text style={eventStyles.evLoc}>{ev.location || "Campus"}</Text>
+                </View>
               </View>
-              <Text style={eventStyles.evTitle} numberOfLines={1}>
-                {ev.title}
-              </Text>
-              <Text style={eventStyles.evDate}>
-                {ev.start_time
-                  ? `${new Date(ev.start_time).toLocaleDateString()} · ${new Date(
-                      ev.start_time
-                    ).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}`
-                  : ev.date || "Upcoming"}
-              </Text>
-              <View style={eventStyles.evLocRow}>
-                <MaterialIcons
-                  name="place"
-                  size={12}
-                  color={COLORS.textTertiary}
-                />
-                <Text style={eventStyles.evLoc}>{ev.location || "Campus"}</Text>
-              </View>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-    )}
-  </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+    </View>
   );
 });
 
@@ -449,16 +439,12 @@ export default function HomeScreen({ navigation }) {
   if (!user) return null;
 
   const rollNumber =
-    user.registrationNumber ||
-    user.roll_number ||
-    user.student?.roll_number ||
-    "";
+    user.registrationNumber || user.roll_number || user.student?.roll_number || "";
   const semester =
     user.semester || user.student?.current_semester
       ? `Semester ${user.semester || user.student?.current_semester}`
       : "";
-  const department =
-    user.department || user.student?.department?.name || "";
+  const department = user.department || user.student?.department?.name || "";
   const cgpaDisplay =
     user.cgpa !== undefined && user.cgpa !== null
       ? `CGPA: ${Number(user.cgpa).toFixed(2)}`
@@ -547,9 +533,7 @@ export default function HomeScreen({ navigation }) {
               justifyContent: "space-between",
             }}
           >
-            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-              {loadError}
-            </Text>
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{loadError}</Text>
             <TouchableOpacity onPress={reloadHomeData}>
               <Text
                 style={{
@@ -596,10 +580,7 @@ export default function HomeScreen({ navigation }) {
         ) : (
           <>
             <ClassesBanner navigation={navigation} scheduleData={scheduleData} />
-            <AttendanceAlert
-              navigation={navigation}
-              attendanceData={attendanceData}
-            />
+            <AttendanceAlert navigation={navigation} attendanceData={attendanceData} />
             <UpcomingSection navigation={navigation} events={events} />
             <TasksSection navigation={navigation} tasks={tasks} />
           </>

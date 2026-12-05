@@ -42,6 +42,6 @@ const styles = StyleSheet.create({
     height: 200,
     borderRadius: 100,
     backgroundColor: "#6d28d9",
-    opacity: 0.10,
+    opacity: 0.1,
   },
 });

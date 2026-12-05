@@ -3,12 +3,12 @@
 // weight map (referenced ~25 times but undefined) — it now resolves to '600'.
 
 export const FONT = {
-  regular: '400',
-  medium: '500',
-  semiBold: '600',
-  bold: '700',
+  regular: "400",
+  medium: "500",
+  semiBold: "600",
+  bold: "700",
   // `c` kept as a back-compat alias for the old (mis-named) semi-bold key.
-  c: '600',
+  c: "600",
 };
 
 // Type scale (folded in from the former constants/sizes.js).

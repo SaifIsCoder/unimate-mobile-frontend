@@ -110,60 +110,50 @@ const DateStrip = React.memo(function DateStrip({
   weekDays,
 }) {
   return (
-  <View style={stripStyles.container}>
-    {/* Month navigation */}
-    <View style={stripStyles.monthRow}>
-      <TouchableOpacity style={stripStyles.chevronBtn} onPress={onPrevMonth}>
-        <MaterialIcons name="chevron-left" size={22} color={COLORS.textPrimary} />
-      </TouchableOpacity>
-      <Text style={stripStyles.monthLabel}>{month}</Text>
-      <TouchableOpacity style={stripStyles.chevronBtn} onPress={onNextMonth}>
-        <MaterialIcons name="chevron-right" size={22} color={COLORS.textPrimary} />
-      </TouchableOpacity>
-    </View>
+    <View style={stripStyles.container}>
+      {/* Month navigation */}
+      <View style={stripStyles.monthRow}>
+        <TouchableOpacity style={stripStyles.chevronBtn} onPress={onPrevMonth}>
+          <MaterialIcons name="chevron-left" size={22} color={COLORS.textPrimary} />
+        </TouchableOpacity>
+        <Text style={stripStyles.monthLabel}>{month}</Text>
+        <TouchableOpacity style={stripStyles.chevronBtn} onPress={onNextMonth}>
+          <MaterialIcons name="chevron-right" size={22} color={COLORS.textPrimary} />
+        </TouchableOpacity>
+      </View>
 
-    {/* Day chips */}
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={stripStyles.chipRow}
-    >
-      {weekDays.map((day, i) => {
-        const isActive = selectedDay === i;
-        const dayName = day.name.toUpperCase();
-        const isWeekend = dayName === "SAT" || dayName === "SUN";
-        return (
-          <TouchableOpacity
-            key={i}
-            onPress={() => setSelectedDay(i)}
-            activeOpacity={0.75}
-            style={[
-              stripStyles.chip,
-              isActive && stripStyles.chipActive,
-              isWeekend && !isActive && stripStyles.chipWeekend,
-            ]}
-          >
-            <Text
+      {/* Day chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={stripStyles.chipRow}
+      >
+        {weekDays.map((day, i) => {
+          const isActive = selectedDay === i;
+          const dayName = day.name.toUpperCase();
+          const isWeekend = dayName === "SAT" || dayName === "SUN";
+          return (
+            <TouchableOpacity
+              key={i}
+              onPress={() => setSelectedDay(i)}
+              activeOpacity={0.75}
               style={[
-                stripStyles.chipDay,
-                isActive && stripStyles.chipTextActive,
+                stripStyles.chip,
+                isActive && stripStyles.chipActive,
+                isWeekend && !isActive && stripStyles.chipWeekend,
               ]}
             >
-              {day.name}
-            </Text>
-            <Text
-              style={[
-                stripStyles.chipNum,
-                isActive && stripStyles.chipTextActive,
-              ]}
-            >
-              {day.num}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
-  </View>
+              <Text style={[stripStyles.chipDay, isActive && stripStyles.chipTextActive]}>
+                {day.name}
+              </Text>
+              <Text style={[stripStyles.chipNum, isActive && stripStyles.chipTextActive]}>
+                {day.num}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 });
 
@@ -178,8 +168,7 @@ const ClassCard = React.memo(function ClassCard({ item, index, total }) {
   const isRescheduled = item.status === "rescheduled";
   const isDone = item.status === "done";
 
-  const dotColor =
-    isNow || isCancelled || isRescheduled ? cfg.color : "#d1d5db";
+  const dotColor = isNow || isCancelled || isRescheduled ? cfg.color : "#d1d5db";
 
   return (
     <View style={cardStyles.wrapper}>
@@ -204,12 +193,7 @@ const ClassCard = React.memo(function ClassCard({ item, index, total }) {
                   {cfg.label}
                 </Text>
               </View>
-              <Text
-                style={[
-                  cardStyles.className,
-                  isCancelled && cardStyles.strikeText,
-                ]}
-              >
+              <Text style={[cardStyles.className, isCancelled && cardStyles.strikeText]}>
                 {item.name}
               </Text>
               <Text style={cardStyles.classCode}>{item.code}</Text>
@@ -270,9 +254,7 @@ const EmptyState = ({ message = "No classes today" }) => (
   <View style={styles.emptyWrap}>
     <MaterialIcons name="event-busy" size={36} color={COLORS.textTertiary} />
     <Text style={styles.emptyTitle}>{message}</Text>
-    <Text style={styles.emptySub}>
-      Enjoy your free time, study, or plan ahead!
-    </Text>
+    <Text style={styles.emptySub}>Enjoy your free time, study, or plan ahead!</Text>
   </View>
 );
 
@@ -298,30 +280,16 @@ const loadScheduleForDate = async (date) => {
 
     let status = "next";
     if (sch.status === "cancelled" || sch.isCancelled) status = "cancelled";
-    else if (sch.status === "rescheduled" || sch.isRescheduled)
-      status = "rescheduled";
-    else if (sch.status === "completed" || sch.status === "done")
-      status = "done";
+    else if (sch.status === "rescheduled" || sch.isRescheduled) status = "rescheduled";
+    else if (sch.status === "completed" || sch.status === "done") status = "done";
 
     return {
       id: sch.id || sch.schedule_id,
       time: start && end ? `${start} - ${end}` : start || "TBA",
-      name:
-        sch.courseName ||
-        sch.course_title ||
-        sch.offering?.course?.title ||
-        "Course",
-      code:
-        sch.courseCode ||
-        sch.course_code ||
-        sch.offering?.course?.code ||
-        "",
+      name: sch.courseName || sch.course_title || sch.offering?.course?.title || "Course",
+      code: sch.courseCode || sch.course_code || sch.offering?.course?.code || "",
       room: sch.rescheduledRoom || sch.room || "TBA",
-      teacher:
-        sch.teacher_name ||
-        sch.teacher_email ||
-        sch.offering?.teacher?.name ||
-        "",
+      teacher: sch.teacher_name || sch.teacher_email || sch.offering?.teacher?.name || "",
       status,
       statusNote: sch.status_reason || (sch.isCancelled ? "Class Cancelled" : ""),
     };
@@ -585,9 +553,7 @@ export default function ScheduleScreen() {
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-              {error}
-            </Text>
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{error}</Text>
             <TouchableOpacity onPress={onRefresh}>
               <Text
                 style={{
@@ -683,8 +649,7 @@ export default function ScheduleScreen() {
                         color: COLORS.textSecondary,
                       }}
                     >
-                      {dayClasses.length}{" "}
-                      {dayClasses.length === 1 ? "Class" : "Classes"}
+                      {dayClasses.length} {dayClasses.length === 1 ? "Class" : "Classes"}
                     </Text>
                   </View>
 
@@ -751,14 +716,11 @@ export default function ScheduleScreen() {
                             marginTop: 6,
                           }}
                         >
-                          <Text
-                            style={{ fontSize: 12, color: COLORS.textSecondary }}
-                          >
-                            {item.course_code || ""}{item.section ? ` · Sec ${item.section}` : ""}
+                          <Text style={{ fontSize: 12, color: COLORS.textSecondary }}>
+                            {item.course_code || ""}
+                            {item.section ? ` · Sec ${item.section}` : ""}
                           </Text>
-                          <Text
-                            style={{ fontSize: 12, color: COLORS.textSecondary }}
-                          >
+                          <Text style={{ fontSize: 12, color: COLORS.textSecondary }}>
                             Room {item.room || "TBA"}
                           </Text>
                         </View>

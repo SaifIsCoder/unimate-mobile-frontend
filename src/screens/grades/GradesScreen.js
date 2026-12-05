@@ -21,17 +21,17 @@ import { styles, COLORS, RADIUS } from "./GradesScreen.styles";
 // ── PROGRESS BAR ──────────────────────────────────────────
 const ProgressBar = React.memo(function ProgressBar({ progress, colors }) {
   return (
-  <View style={styles.progressTrack}>
-    <LinearGradient
-      colors={colors}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
-      style={[
-        styles.progressFill,
-        { width: `${Math.min(100, Math.max(0, progress))}%` },
-      ]}
-    />
-  </View>
+    <View style={styles.progressTrack}>
+      <LinearGradient
+        colors={colors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[
+          styles.progressFill,
+          { width: `${Math.min(100, Math.max(0, progress))}%` },
+        ]}
+      />
+    </View>
   );
 });
 
@@ -56,7 +56,8 @@ const CourseCard = React.memo(function CourseCard({ item }) {
         <View style={{ flex: 1, paddingRight: 8 }}>
           <Text style={styles.courseName}>{item.name}</Text>
           <Text style={styles.courseCode}>
-            {item.code} • {item.credits} Credits{item.section ? ` • Sec ${item.section}` : ""}
+            {item.code} • {item.credits} Credits
+            {item.section ? ` • Sec ${item.section}` : ""}
           </Text>
           {item.instructor ? (
             <View
@@ -89,9 +90,7 @@ const CourseCard = React.memo(function CourseCard({ item }) {
             },
           ]}
         >
-          <Text style={[styles.gradeText, { color: item.gradeColor }]}>
-            {item.grade}
-          </Text>
+          <Text style={[styles.gradeText, { color: item.gradeColor }]}>{item.grade}</Text>
         </View>
       </View>
 
@@ -113,9 +112,7 @@ const CourseCard = React.memo(function CourseCard({ item }) {
         <View style={styles.statPill}>
           <Text style={styles.statLabel}>TOTAL MARKS</Text>
           <Text style={styles.statValue}>
-            {item.marks !== undefined && item.marks !== null
-              ? `${item.marks}/100`
-              : "-"}
+            {item.marks !== undefined && item.marks !== null ? `${item.marks}/100` : "-"}
           </Text>
         </View>
         <View style={styles.statPill}>
@@ -176,34 +173,26 @@ const CourseCard = React.memo(function CourseCard({ item }) {
               gap: 4,
             }}
           >
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-between" }}
-            >
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={{ fontSize: 11, color: "#4B5563" }}>Midterm Weight:</Text>
               <Text style={{ fontSize: 11, fontWeight: "700", color: "#111827" }}>
                 {item.weights?.mid ?? 30}%
               </Text>
             </View>
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-between" }}
-            >
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={{ fontSize: 11, color: "#4B5563" }}>Sessional Weight:</Text>
               <Text style={{ fontSize: 11, fontWeight: "700", color: "#111827" }}>
                 {item.weights?.sessional ?? 20}%
               </Text>
             </View>
-            <View
-              style={{ flexDirection: "row", justifyContent: "space-between" }}
-            >
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={{ fontSize: 11, color: "#4B5563" }}>Final Exam Weight:</Text>
               <Text style={{ fontSize: 11, fontWeight: "700", color: "#111827" }}>
                 {item.weights?.final ?? 50}%
               </Text>
             </View>
             {Number(item.weights?.practical) > 0 && (
-              <View
-                style={{ flexDirection: "row", justifyContent: "space-between" }}
-              >
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <Text style={{ fontSize: 11, color: "#4B5563" }}>Practical Lab:</Text>
                 <Text style={{ fontSize: 11, fontWeight: "700", color: "#111827" }}>
                   {item.weights?.practical}%
@@ -307,9 +296,7 @@ export default function GradesScreen({ navigation }) {
 
   const courses = (summary?.courses || []).map((c, idx) => {
     const enrollInfo =
-      enrollmentMap.get(String(c.offering_id)) ||
-      enrollmentMap.get(c.course_code) ||
-      {};
+      enrollmentMap.get(String(c.offering_id)) || enrollmentMap.get(c.course_code) || {};
 
     const marks = c.marks !== undefined && c.marks !== null ? Number(c.marks) : null;
     const gpa = c.gpa !== undefined && c.gpa !== null ? Number(c.gpa) : null;
@@ -402,11 +389,7 @@ export default function GradesScreen({ navigation }) {
                 onPress={() => navigation.navigate("SetGPAGoal")}
                 activeOpacity={0.85}
               >
-                <MaterialIcons
-                  name="emoji-events"
-                  size={14}
-                  color={COLORS.primary}
-                />
+                <MaterialIcons name="emoji-events" size={14} color={COLORS.primary} />
                 <Text style={styles.goalButtonText}>Set CGPA Goal</Text>
               </TouchableOpacity>
             </View>
@@ -428,9 +411,7 @@ export default function GradesScreen({ navigation }) {
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-              {errorMsg}
-            </Text>
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{errorMsg}</Text>
             <TouchableOpacity onPress={onRefresh}>
               <Text
                 style={{
@@ -506,11 +487,7 @@ export default function GradesScreen({ navigation }) {
               justifyContent: "center",
             }}
           >
-            <MaterialIcons
-              name="school"
-              size={36}
-              color={COLORS.textTertiary}
-            />
+            <MaterialIcons name="school" size={36} color={COLORS.textTertiary} />
             <Text
               style={{
                 color: COLORS.textSecondary,
@@ -523,9 +500,7 @@ export default function GradesScreen({ navigation }) {
             </Text>
           </View>
         ) : (
-          courses.map((course) => (
-            <CourseCard key={course.id} item={course} />
-          ))
+          courses.map((course) => <CourseCard key={course.id} item={course} />)
         )}
       </ScrollView>
     </View>

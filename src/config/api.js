@@ -36,7 +36,10 @@ let normalizedUrl = (rawBaseUrl || PRODUCTION_API_URL)
 // On Android, "localhost" or "127.0.0.1" refers to the Android device itself.
 // In dev mode, replace with the PC's Wi-Fi IP if Metro had old cached env vars.
 // In production builds, ensure it points to the remote production backend.
-if (Platform.OS === "android" && (normalizedUrl.includes("localhost") || normalizedUrl.includes("127.0.0.1"))) {
+if (
+  Platform.OS === "android" &&
+  (normalizedUrl.includes("localhost") || normalizedUrl.includes("127.0.0.1"))
+) {
   if (__DEV__) {
     normalizedUrl = normalizedUrl
       .replace("https://", "http://")
@@ -48,7 +51,13 @@ if (Platform.OS === "android" && (normalizedUrl.includes("localhost") || normali
 }
 
 // Safety guard: ensure release builds never attempt to use local private IPs or HTTP
-if (!__DEV__ && (!normalizedUrl.startsWith("https://") || normalizedUrl.includes("192.168.") || normalizedUrl.includes("10.0.") || normalizedUrl.includes("localhost"))) {
+if (
+  !__DEV__ &&
+  (!normalizedUrl.startsWith("https://") ||
+    normalizedUrl.includes("192.168.") ||
+    normalizedUrl.includes("10.0.") ||
+    normalizedUrl.includes("localhost"))
+) {
   normalizedUrl = PRODUCTION_API_URL;
 }
 
@@ -104,7 +113,8 @@ export const API_ENDPOINTS = {
   },
   ATTENDANCE: {
     MY: `${API_BASE_URL}/api/${API_VERSION}/attendance/my`,
-    MY_HISTORY: (offeringId) => `${API_BASE_URL}/api/${API_VERSION}/attendance/my/history/${offeringId}`,
+    MY_HISTORY: (offeringId) =>
+      `${API_BASE_URL}/api/${API_VERSION}/attendance/my/history/${offeringId}`,
   },
   GRADES: {
     MY: `${API_BASE_URL}/api/${API_VERSION}/grades/my`,
@@ -134,11 +144,12 @@ export const API_ENDPOINTS = {
     SMART_SCHEDULE: `${API_BASE_URL}/api/${API_VERSION}/ai/smart-schedule`,
     SKILL_TRENDS: `${API_BASE_URL}/api/${API_VERSION}/ai/skill-trends`,
     ANNOUNCEMENTS_SUMMARY: `${API_BASE_URL}/api/${API_VERSION}/ai/announcements/summary`,
-    BRIEF: (topic) => `${API_BASE_URL}/api/${API_VERSION}/ai/brief?topic=${encodeURIComponent(topic)}`,
+    BRIEF: (topic) =>
+      `${API_BASE_URL}/api/${API_VERSION}/ai/brief?topic=${encodeURIComponent(topic)}`,
   },
   UPLOADS: {
     ROOT: `${API_BASE_URL}/api/${API_VERSION}/uploads`,
-  }
+  },
 };
 
 export default API_ENDPOINTS;

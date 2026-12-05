@@ -93,7 +93,7 @@ const AiAnalysisPanel = ({
       : Math.round(
           ((targetCgpa - Number(currentCgpa || 3.0)) /
             (Number(currentCgpa || 3.0) || 1)) *
-            100,
+            100
         );
   const advice = projection?.strategicAdvice;
 
@@ -107,11 +107,7 @@ const AiAnalysisPanel = ({
         <MaterialIcons name="auto-awesome" size={18} color={C.secondary} />
         <Text style={s.aiTitle}>Lumina Analysis</Text>
         {loading && (
-          <ActivityIndicator
-            size="small"
-            color={C.secondary}
-            style={{ marginLeft: 8 }}
-          />
+          <ActivityIndicator size="small" color={C.secondary} style={{ marginLeft: 8 }} />
         )}
       </View>
 
@@ -120,17 +116,13 @@ const AiAnalysisPanel = ({
       </View>
 
       <Text style={s.aiBody}>
-        {advice ? (
-          advice
-        ) : (
-          `To reach your target of ${targetCgpa.toFixed(2)} with ${remainingCredits} credits remaining, you need to maintain a semester average of ${requiredGpa}. This is ${pctHigher}% higher than your historical average.`
-        )}
+        {advice
+          ? advice
+          : `To reach your target of ${targetCgpa.toFixed(2)} with ${remainingCredits} credits remaining, you need to maintain a semester average of ${requiredGpa}. This is ${pctHigher}% higher than your historical average.`}
       </Text>
 
       <View style={s.sourceChip}>
-        <Text style={s.sourceChipText}>
-          Source: Academic Projection Engine 2.4
-        </Text>
+        <Text style={s.sourceChipText}>Source: Academic Projection Engine 2.4</Text>
       </View>
     </View>
   );
@@ -161,9 +153,7 @@ const IntensitySelector = ({ selected, onSelect }) => (
               size={22}
               color={isActive ? C.primary : C.onSurfaceVariant}
             />
-            <Text
-              style={[s.intensityBtnLabel, isActive && { color: C.primary }]}
-            >
+            <Text style={[s.intensityBtnLabel, isActive && { color: C.primary }]}>
               {opt.label}
             </Text>
           </TouchableOpacity>
@@ -204,12 +194,8 @@ const ApplyButton = ({ onPress, saving }) => (
 export default function CgpaGoalScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { user, updateUser } = useUser();
-  const [cgpa, setCgpa] = useState(
-    user?.targetCgpa ? Number(user.targetCgpa) : 3.5,
-  );
-  const [intensity, setIntensity] = useState(
-    user?.studyIntensity || "balanced",
-  );
+  const [cgpa, setCgpa] = useState(user?.targetCgpa ? Number(user.targetCgpa) : 3.5);
+  const [intensity, setIntensity] = useState(user?.studyIntensity || "balanced");
   const [summary, setSummary] = useState(null);
   const [saving, setSaving] = useState(false);
   const [projection, setProjection] = useState(null);
@@ -272,7 +258,7 @@ export default function CgpaGoalScreen({ navigation }) {
       Alert.alert(
         "Goal Saved",
         "Your target CGPA and study intensity have been successfully updated.",
-        [{ text: "OK", onPress: () => navigation.goBack() }],
+        [{ text: "OK", onPress: () => navigation.goBack() }]
       );
     } catch (err) {
       Alert.alert("Error", err?.message || "Failed to save GPA goal.");
@@ -285,15 +271,12 @@ export default function CgpaGoalScreen({ navigation }) {
     user?.cgpa !== undefined && user?.cgpa !== null
       ? Number(user.cgpa).toFixed(2)
       : summary?.cgpa
-      ? Number(summary.cgpa).toFixed(2)
-      : "0.00";
+        ? Number(summary.cgpa).toFixed(2)
+        : "0.00";
   const totalDegreeCredits =
     user?.totalDegreeCredits || summary?.totalDegreeCredits || 134;
   const completedCredits =
-    summary?.totalCredits ||
-    user?.creditsCompleted ||
-    user?.creditsEnrolled ||
-    0;
+    summary?.totalCredits || user?.creditsCompleted || user?.creditsEnrolled || 0;
   const remainingCredits = Math.max(0, totalDegreeCredits - completedCredits);
 
   return (
@@ -304,10 +287,7 @@ export default function CgpaGoalScreen({ navigation }) {
 
       <ScrollView
         style={s.scroll}
-        contentContainerStyle={[
-          s.scrollContent,
-          { paddingBottom: 30 + insets.bottom },
-        ]}
+        contentContainerStyle={[s.scrollContent, { paddingBottom: 30 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
       >
         {/* 1. Summary Cards */}

@@ -189,18 +189,11 @@ const PostCard = React.memo(({ item, onLike, onComment }) => {
       <Text style={pc.title}>{item.title}</Text>
       <Text style={pc.body}>{item.body}</Text>
       {item.image && (
-        <Image
-          source={{ uri: item.image }}
-          style={pc.postImage}
-          resizeMode="cover"
-        />
+        <Image source={{ uri: item.image }} style={pc.postImage} resizeMode="cover" />
       )}
       <View style={pc.divider} />
       <View style={pc.actions}>
-        <TouchableOpacity
-          style={pc.actionBtn}
-          onPress={() => onLike(item.id)}
-        >
+        <TouchableOpacity style={pc.actionBtn} onPress={() => onLike(item.id)}>
           <MaterialIcons
             name={item.liked ? "favorite" : "favorite-border"}
             size={16}
@@ -210,10 +203,7 @@ const PostCard = React.memo(({ item, onLike, onComment }) => {
             {item.likesCount}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={pc.actionBtn}
-          onPress={() => onComment(item)}
-        >
+        <TouchableOpacity style={pc.actionBtn} onPress={() => onComment(item)}>
           <MaterialIcons
             name="chat-bubble-outline"
             size={16}
@@ -243,8 +233,7 @@ export default function CommunityTab({ navigation }) {
       // Map backend to UI schema preserving type, liked, image_url
       const mapped = res.map((p) => ({
         id: String(p.id),
-        authorName:
-          p.author_name || p.author_email?.split("@")[0] || "Unknown",
+        authorName: p.author_name || p.author_email?.split("@")[0] || "Unknown",
         authorInitial: (
           p.author_name?.charAt(0) ||
           p.author_email?.charAt(0) ||
@@ -258,9 +247,7 @@ export default function CommunityTab({ navigation }) {
         likesCount: parseInt(p.like_count, 10) || 0,
         liked: Boolean(p.liked || p.is_liked || p.user_liked),
         commentsCount: parseInt(p.comment_count, 10) || 0,
-        timeAgo: p.created_at
-          ? new Date(p.created_at).toLocaleDateString()
-          : "Just now",
+        timeAgo: p.created_at ? new Date(p.created_at).toLocaleDateString() : "Just now",
         image: p.image_url || p.image || null,
       }));
 
@@ -280,8 +267,7 @@ export default function CommunityTab({ navigation }) {
         if (!active) return;
         const mapped = res.map((p) => ({
           id: String(p.id),
-          authorName:
-            p.author_name || p.author_email?.split("@")[0] || "Unknown",
+          authorName: p.author_name || p.author_email?.split("@")[0] || "Unknown",
           authorInitial: (
             p.author_name?.charAt(0) ||
             p.author_email?.charAt(0) ||
@@ -321,11 +307,8 @@ export default function CommunityTab({ navigation }) {
   };
 
   const filtered = useMemo(
-    () =>
-      activeFilter === "All"
-        ? posts
-        : posts.filter((p) => p.type === activeFilter),
-    [activeFilter, posts],
+    () => (activeFilter === "All" ? posts : posts.filter((p) => p.type === activeFilter)),
+    [activeFilter, posts]
   );
 
   const handleLike = useCallback(async (id) => {
@@ -339,11 +322,9 @@ export default function CommunityTab({ navigation }) {
           ? {
               ...p,
               liked: !wasLiked,
-              likesCount: wasLiked
-                ? Math.max(0, p.likesCount - 1)
-                : p.likesCount + 1,
+              likesCount: wasLiked ? Math.max(0, p.likesCount - 1) : p.likesCount + 1,
             }
-          : p,
+          : p
       );
     });
     if (!target) return;
@@ -366,8 +347,8 @@ export default function CommunityTab({ navigation }) {
                   ...p,
                   liked: true,
                 }
-              : p,
-          ),
+              : p
+          )
         );
       } else {
         // Revert if it fails
@@ -379,8 +360,8 @@ export default function CommunityTab({ navigation }) {
                   liked: wasLiked,
                   likesCount: target.likesCount,
                 }
-              : p,
-          ),
+              : p
+          )
         );
       }
     }
@@ -394,13 +375,9 @@ export default function CommunityTab({ navigation }) {
 
   const renderPostItem = useCallback(
     ({ item }) => (
-      <PostCard
-        item={item}
-        onLike={handleLike}
-        onComment={handleOpenComment}
-      />
+      <PostCard item={item} onLike={handleLike} onComment={handleOpenComment} />
     ),
-    [handleLike, handleOpenComment],
+    [handleLike, handleOpenComment]
   );
 
   const handleCommentSubmit = async (text) => {
@@ -409,10 +386,8 @@ export default function CommunityTab({ navigation }) {
       const res = await createComment(selectedPost.id, { content: text });
       setPosts((prev) =>
         prev.map((p) =>
-          p.id === selectedPost.id
-            ? { ...p, commentsCount: p.commentsCount + 1 }
-            : p,
-        ),
+          p.id === selectedPost.id ? { ...p, commentsCount: p.commentsCount + 1 } : p
+        )
       );
       return (
         res?.data || {
@@ -429,12 +404,7 @@ export default function CommunityTab({ navigation }) {
 
   if (loading) {
     return (
-      <View
-        style={[
-          s.container,
-          { justifyContent: "center", alignItems: "center" },
-        ]}
-      >
+      <View style={[s.container, { justifyContent: "center", alignItems: "center" }]}>
         <ActivityIndicator size="large" color={COLORS.primary} />
         <Text style={{ color: COLORS.textSecondary, marginTop: 10 }}>
           Loading community posts...
@@ -509,10 +479,7 @@ export default function CommunityTab({ navigation }) {
 
       {selectedPost && (
         <View style={s.overlay}>
-          <TouchableOpacity
-            style={s.backdrop}
-            onPress={() => setSelectedPost(null)}
-          />
+          <TouchableOpacity style={s.backdrop} onPress={() => setSelectedPost(null)} />
           <CommentSheet
             post={selectedPost}
             onClose={() => setSelectedPost(null)}

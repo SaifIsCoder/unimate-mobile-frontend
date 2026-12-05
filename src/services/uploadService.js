@@ -14,7 +14,8 @@ export const uploadImage = async (uri) => {
   const filename = uri.split("/").pop() || "upload.jpg";
   const match = /\.(\w+)$/.exec(filename);
   const ext = match ? match[1].toLowerCase() : "jpg";
-  const mimeType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  const mimeType =
+    ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
 
   formData.append("image", {
     uri,

@@ -98,57 +98,55 @@ const CircularProgress = ({ progress, color }) => {
 
 const FilterPills = React.memo(function FilterPills({ active, setActive }) {
   return (
-  <ScrollView
-    horizontal
-    showsHorizontalScrollIndicator={false}
-    contentContainerStyle={styles.pillRow}
-  >
-    {FILTERS.map((filter) => (
-      <TouchableOpacity
-        key={filter}
-        onPress={() => setActive(filter)}
-        activeOpacity={0.75}
-        style={[styles.pill, active === filter && styles.pillActive]}
-      >
-        <Text
-          style={[styles.pillText, active === filter && styles.pillTextActive]}
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.pillRow}
+    >
+      {FILTERS.map((filter) => (
+        <TouchableOpacity
+          key={filter}
+          onPress={() => setActive(filter)}
+          activeOpacity={0.75}
+          style={[styles.pill, active === filter && styles.pillActive]}
         >
-          {filter}
-        </Text>
-      </TouchableOpacity>
-    ))}
-  </ScrollView>
+          <Text style={[styles.pillText, active === filter && styles.pillTextActive]}>
+            {filter}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
   );
 });
 
 const PriorityCard = React.memo(function PriorityCard({ task }) {
   return (
-  <View style={styles.priorityCard}>
-    <View style={styles.priorityTopRow}>
-      <View style={[styles.priorityBadge, { backgroundColor: task.badgeBg }]}>
-        <Text style={[styles.priorityBadgeText, { color: task.badgeText }]}>
-          {String(task.priority).toUpperCase()}
-        </Text>
+    <View style={styles.priorityCard}>
+      <View style={styles.priorityTopRow}>
+        <View style={[styles.priorityBadge, { backgroundColor: task.badgeBg }]}>
+          <Text style={[styles.priorityBadgeText, { color: task.badgeText }]}>
+            {String(task.priority).toUpperCase()}
+          </Text>
+        </View>
+        <View style={styles.priorityDiffRow}>
+          <MaterialIcons name="bolt" size={12} color="#464554" />
+          <Text style={styles.priorityDiffText}>
+            Difficulty: {task.difficulty || "Standard"}
+          </Text>
+        </View>
       </View>
-      <View style={styles.priorityDiffRow}>
-        <MaterialIcons name="bolt" size={12} color="#464554" />
-        <Text style={styles.priorityDiffText}>
-          Difficulty: {task.difficulty || "Standard"}
-        </Text>
+
+      <Text style={styles.priorityTitle}>{task.title}</Text>
+      <Text style={styles.prioritySubject}>{task.subject}</Text>
+
+      <View style={styles.priorityFooter}>
+        <View style={styles.priorityDueRow}>
+          <MaterialIcons name="schedule" size={13} color={task.accentColor} />
+          <Text style={styles.priorityDueText}>{task.due}</Text>
+        </View>
+        <CircularProgress progress={task.progress} color={task.progressColor} />
       </View>
     </View>
-
-    <Text style={styles.priorityTitle}>{task.title}</Text>
-    <Text style={styles.prioritySubject}>{task.subject}</Text>
-
-    <View style={styles.priorityFooter}>
-      <View style={styles.priorityDueRow}>
-        <MaterialIcons name="schedule" size={13} color={task.accentColor} />
-        <Text style={styles.priorityDueText}>{task.due}</Text>
-      </View>
-      <CircularProgress progress={task.progress} color={task.progressColor} />
-    </View>
-  </View>
   );
 });
 
@@ -167,9 +165,7 @@ const TaskCard = React.memo(function TaskCard({ item, hasUpdate }) {
           {item.title}
         </Text>
         <View style={[styles.taskBadge, { backgroundColor: cfg.bg }]}>
-          <Text style={[styles.taskBadgeText, { color: cfg.text }]}>
-            {cfg.label}
-          </Text>
+          <Text style={[styles.taskBadgeText, { color: cfg.text }]}>{cfg.label}</Text>
         </View>
       </View>
 
@@ -383,9 +379,7 @@ export default function TasksScreen() {
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-              {errorMsg}
-            </Text>
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{errorMsg}</Text>
             <TouchableOpacity onPress={onRefresh}>
               <Text
                 style={{
@@ -439,9 +433,7 @@ export default function TasksScreen() {
           }}
         >
           <Text style={styles.sectionTitle}>
-            {activeFilter === "All"
-              ? "All Assignments"
-              : `${activeFilter} Assignments`}
+            {activeFilter === "All" ? "All Assignments" : `${activeFilter} Assignments`}
           </Text>
           <Text
             style={{
@@ -463,11 +455,7 @@ export default function TasksScreen() {
           </View>
         ) : filtered.length === 0 ? (
           <View style={styles.emptyState}>
-            <MaterialIcons
-              name="celebration"
-              size={36}
-              color={COLORS.textTertiary}
-            />
+            <MaterialIcons name="celebration" size={36} color={COLORS.textTertiary} />
             <Text style={styles.emptyText}>
               {activeFilter === "All"
                 ? "No assignments currently assigned."

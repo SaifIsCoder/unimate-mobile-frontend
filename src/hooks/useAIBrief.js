@@ -3,9 +3,9 @@
 // The tab navigator keeps mounted screens alive, so a plain useEffect would fire
 // for every tab at startup — this makes the call happen on arrival instead.
 
-import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { getAIBrief } from '../services/aiService';
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { getAIBrief } from "../services/aiService";
 
 export function useAIBrief(scope) {
   const [state, setState] = useState({
@@ -18,15 +18,18 @@ export function useAIBrief(scope) {
   // Guards against a state update after the screen unmounts mid-request
   const activeRef = useRef(true);
 
-  const load = useCallback(async () => {
-    setState({ data: null, loading: true, error: null });
-    try {
-      const data = await getAIBrief(scope);
-      if (activeRef.current) setState({ data, loading: false, error: null });
-    } catch (error) {
-      if (activeRef.current) setState({ data: null, loading: false, error });
-    }
-  }, [scope]);
+  const load = useCallback(
+    async (force = false) => {
+      setState({ data: null, loading: true, error: null });
+      try {
+        const data = await getAIBrief(scope, { force });
+        if (activeRef.current) setState({ data, loading: false, error: null });
+      } catch (error) {
+        if (activeRef.current) setState({ data: null, loading: false, error });
+      }
+    },
+    [scope]
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -35,7 +38,7 @@ export function useAIBrief(scope) {
       // Fetch once per mount — refocusing a tab shouldn't re-trigger it
       if (!requestedRef.current) {
         requestedRef.current = true;
-        load();
+        load(false);
       }
 
       return () => {
@@ -46,7 +49,7 @@ export function useAIBrief(scope) {
 
   const refresh = useCallback(() => {
     requestedRef.current = true;
-    load();
+    load(true);
   }, [load]);
 
   return { ...state, refresh };

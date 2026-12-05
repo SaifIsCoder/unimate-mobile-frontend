@@ -101,9 +101,7 @@ const extractErrorMessage = (payload) => {
 export class ApiError extends Error {
   constructor(message, status, payload) {
     const resolvedMessage =
-      typeof message === "string"
-        ? message
-        : extractErrorMessage(payload || message);
+      typeof message === "string" ? message : extractErrorMessage(payload || message);
     super(resolvedMessage);
     this.name = "ApiError";
     this.status = status;
@@ -218,9 +216,7 @@ const refreshAccessToken = async () => {
 
     if (!refreshResponse.ok) {
       const message =
-        refreshPayload?.message ||
-        refreshPayload?.error ||
-        "Unable to refresh session";
+        refreshPayload?.message || refreshPayload?.error || "Unable to refresh session";
       await handleAuthFailure(message);
       return null;
     }
@@ -279,7 +275,9 @@ export const apiRequest = async (url, options = {}, retryCount = 0) => {
       url === API_ENDPOINTS.AUTH.LOGOUT;
 
     if (!isAuthEndpoint && (await isSessionTimedOut())) {
-      await handleAuthFailure("Session timed out due to inactivity. Please log in again.");
+      await handleAuthFailure(
+        "Session timed out due to inactivity. Please log in again."
+      );
       throw new ApiError("Session timed out due to inactivity.", 401, {
         error: "session_timeout",
       });

@@ -39,7 +39,7 @@ export default function CreateCommunityPost({ navigation }) {
       role: user?.department || user?.program || "Student",
       semester: user?.semester ? `Semester ${user.semester}` : "",
     }),
-    [user],
+    [user]
   );
 
   const isValid = useMemo(() => {
@@ -48,12 +48,11 @@ export default function CreateCommunityPost({ navigation }) {
 
   const handlePickImage = async () => {
     try {
-      const { status } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== "granted") {
         Alert.alert(
           "Permission Required",
-          "Please grant camera roll access to attach an image to your post.",
+          "Please grant camera roll access to attach an image to your post."
         );
         return;
       }
@@ -86,7 +85,7 @@ export default function CreateCommunityPost({ navigation }) {
         } catch (uploadErr) {
           Alert.alert(
             "Upload Error",
-            "Failed to upload the attached photo. Please check your connection and try again.",
+            "Failed to upload the attached photo. Please check your connection and try again."
           );
           setLoading(false);
           return;
@@ -103,13 +102,13 @@ export default function CreateCommunityPost({ navigation }) {
       Alert.alert(
         "Post Shared",
         "Your achievement has been posted to your department community!",
-        [{ text: "OK", onPress: () => navigation.goBack() }],
+        [{ text: "OK", onPress: () => navigation.goBack() }]
       );
     } catch (e) {
       console.error("Create post error:", e);
       Alert.alert(
         "Publication Failed",
-        e?.message || "An unexpected error occurred while creating your post.",
+        e?.message || "An unexpected error occurred while creating your post."
       );
     } finally {
       setLoading(false);
@@ -117,12 +116,7 @@ export default function CreateCommunityPost({ navigation }) {
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { paddingTop: insets.top + 16, paddingBottom: 40 },
-      ]}
-    >
+    <View style={[styles.container, { paddingTop: insets.top + 16, paddingBottom: 40 }]}>
       <Background />
 
       {/* HEADER */}
@@ -171,10 +165,7 @@ export default function CreateCommunityPost({ navigation }) {
           {image ? (
             <View style={styles.imagePreviewContainer}>
               <Image source={{ uri: image }} style={styles.imagePreview} />
-              <Pressable
-                style={styles.removeImage}
-                onPress={() => setImage(null)}
-              >
+              <Pressable style={styles.removeImage} onPress={() => setImage(null)}>
                 <Ionicons name="close-circle" size={24} color="#EF4444" />
               </Pressable>
             </View>
@@ -188,12 +179,7 @@ export default function CreateCommunityPost({ navigation }) {
 
         {/* PREVIEW */}
         <Text style={styles.label}>Preview</Text>
-        <PostPreview
-          type={type}
-          title={title}
-          body={body}
-          user={previewUser}
-        />
+        <PostPreview type={type} title={title} body={body} user={previewUser} />
 
         {/* ACTIONS */}
         <View style={styles.actions}>

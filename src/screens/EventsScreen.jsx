@@ -76,9 +76,7 @@ const EventCard = React.memo(function EventCard({ event }) {
         </View>
 
         <View style={[s.categoryTag, { backgroundColor: accent.bg }]}>
-          <Text style={[s.categoryTagText, { color: accent.text }]}>
-            {cfg.label}
-          </Text>
+          <Text style={[s.categoryTagText, { color: accent.text }]}>{cfg.label}</Text>
         </View>
       </View>
     </View>
@@ -169,8 +167,7 @@ export default function EventsScreen() {
   const filtered = useMemo(() => {
     return events
       .filter((e) => {
-        const st =
-          statusFilter === "All" || getEventStatus(e.datetime) === statusFilter;
+        const st = statusFilter === "All" || getEventStatus(e.datetime) === statusFilter;
         const cat =
           categoryFilter === "All" ||
           (e.category && e.category.toLowerCase() === categoryFilter.toLowerCase());
@@ -199,9 +196,7 @@ export default function EventsScreen() {
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-            {errorMsg}
-          </Text>
+          <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{errorMsg}</Text>
           <TouchableOpacity onPress={onRefresh}>
             <Text
               style={{
@@ -242,11 +237,7 @@ export default function EventsScreen() {
         {CATEGORY_FILTERS.map((f) => (
           <FilterPill
             key={"cat" + f}
-            label={
-              f === "All"
-                ? "All Categories"
-                : EVENT_CATEGORIES[f]?.label || f
-            }
+            label={f === "All" ? "All Categories" : EVENT_CATEGORIES[f]?.label || f}
             active={categoryFilter === f}
             onPress={() => setCategoryFilter(f)}
           />
@@ -254,9 +245,7 @@ export default function EventsScreen() {
       </ScrollView>
 
       {loading ? (
-        <View
-          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-        >
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color={COLORS.primary} />
           <Text style={{ color: COLORS.textSecondary, marginTop: 10 }}>
             Loading events...
@@ -287,11 +276,7 @@ export default function EventsScreen() {
           }
           ListEmptyComponent={
             <View style={s.emptyWrap}>
-              <MaterialIcons
-                name="event-busy"
-                size={36}
-                color={COLORS.textTertiary}
-              />
+              <MaterialIcons name="event-busy" size={36} color={COLORS.textTertiary} />
               <Text style={s.emptyTitle}>No events found</Text>
               <Text style={s.emptySub}>
                 {statusFilter !== "All" || categoryFilter !== "All"

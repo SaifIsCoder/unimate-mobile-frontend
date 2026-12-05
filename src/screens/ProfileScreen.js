@@ -24,10 +24,7 @@ const InfoRow = ({ label, value, highlight }) => (
   <View style={styles.infoRow}>
     <Text style={styles.infoLabel}>{label}</Text>
     <Text
-      style={[
-        styles.infoVal,
-        highlight && { color: COLORS.primary, fontWeight: "700" },
-      ]}
+      style={[styles.infoVal, highlight && { color: COLORS.primary, fontWeight: "700" }]}
     >
       {value || "N/A"}
     </Text>
@@ -39,12 +36,7 @@ const InfoSection = ({ title, rows }) => (
   <View style={styles.infoSection}>
     <Text style={styles.infoSectionTitle}>{title}</Text>
     {rows.map((row, i) => (
-      <InfoRow
-        key={i}
-        label={row.label}
-        value={row.value}
-        highlight={row.highlight}
-      />
+      <InfoRow key={i} label={row.label} value={row.value} highlight={row.highlight} />
     ))}
   </View>
 );
@@ -149,24 +141,15 @@ export default function ProfileScreen() {
 
   // Combined attributes from user (users/me) and student profile (students/me)
   const rollNumber =
-    studentDetails?.roll_number ||
-    user?.registrationNumber ||
-    user?.roll_number ||
-    "N/A";
+    studentDetails?.roll_number || user?.registrationNumber || user?.roll_number || "N/A";
   const departmentName =
     studentDetails?.department_name ||
     studentDetails?.department?.name ||
     user?.department ||
     "N/A";
-  const degreeProgram =
-    studentDetails?.program ||
-    user?.program ||
-    "N/A";
+  const degreeProgram = studentDetails?.program || user?.program || "N/A";
   const batch = studentDetails?.batch || user?.batch || "N/A";
-  const currentSemester =
-    studentDetails?.current_semester ||
-    user?.semester ||
-    "N/A";
+  const currentSemester = studentDetails?.current_semester || user?.semester || "N/A";
   const session = studentDetails?.session || user?.session || "N/A";
   const section = studentDetails?.section || user?.section || "N/A";
 
@@ -174,15 +157,15 @@ export default function ProfileScreen() {
     user?.cgpa !== undefined && user?.cgpa !== null
       ? Number(user.cgpa).toFixed(2)
       : studentDetails?.cgpa
-      ? Number(studentDetails.cgpa).toFixed(2)
-      : "0.00";
+        ? Number(studentDetails.cgpa).toFixed(2)
+        : "0.00";
 
   const attendanceValue =
     user?.averageAttendance !== undefined && user?.averageAttendance !== null
       ? `${user.averageAttendance}%`
       : studentDetails?.average_attendance
-      ? `${studentDetails.average_attendance}%`
-      : "0%";
+        ? `${studentDetails.average_attendance}%`
+        : "0%";
 
   const creditHours =
     user?.creditsEnrolled ||
@@ -193,21 +176,10 @@ export default function ProfileScreen() {
   const academicStanding =
     Number(cgpaValue) >= 2.0 ? "Good Standing" : "Academic Probation";
 
-  const email =
-    user?.personal?.email ||
-    user?.email ||
-    studentDetails?.email ||
-    "N/A";
-  const phone =
-    studentDetails?.phone ||
-    user?.personal?.phone ||
-    user?.phone ||
-    "N/A";
+  const email = user?.personal?.email || user?.email || studentDetails?.email || "N/A";
+  const phone = studentDetails?.phone || user?.personal?.phone || user?.phone || "N/A";
   const address =
-    studentDetails?.address ||
-    user?.personal?.address ||
-    user?.address ||
-    "N/A";
+    studentDetails?.address || user?.personal?.address || user?.address || "N/A";
   const gender = studentDetails?.gender || user?.gender || "N/A";
   const dob = studentDetails?.date_of_birth
     ? new Date(studentDetails.date_of_birth).toLocaleDateString()
@@ -219,34 +191,21 @@ export default function ProfileScreen() {
     user?.guardian?.fatherName ||
     "N/A";
   const guardianRelation =
-    studentDetails?.guardian_relation ||
-    user?.guardian?.relation ||
-    "N/A";
-  const guardianPhone =
-    studentDetails?.guardian_phone ||
-    user?.guardian?.phone ||
-    "N/A";
+    studentDetails?.guardian_relation || user?.guardian?.relation || "N/A";
+  const guardianPhone = studentDetails?.guardian_phone || user?.guardian?.phone || "N/A";
   const emergencyPhone =
     studentDetails?.emergency_phone ||
     user?.guardian?.emergencyPhone ||
     user?.emergency_phone ||
     "N/A";
 
-  const targetCgpa =
-    studentDetails?.target_cgpa ||
-    user?.targetCgpa ||
-    "Not set";
+  const targetCgpa = studentDetails?.target_cgpa || user?.targetCgpa || "Not set";
   const studyIntensity =
-    studentDetails?.study_intensity ||
-    user?.studyIntensity ||
-    "balanced";
+    studentDetails?.study_intensity || user?.studyIntensity || "balanced";
 
   return (
     <View style={styles.root}>
-      <BackButton
-        variant="light"
-        style={[styles.backBtn, { top: insets.top + 8 }]}
-      />
+      <BackButton variant="light" style={[styles.backBtn, { top: insets.top + 8 }]} />
 
       <ScrollView
         style={styles.screen}
@@ -275,7 +234,11 @@ export default function ProfileScreen() {
               style={styles.profAvatar}
             >
               <Text style={styles.profAvatarText}>
-                {(user?.name?.trim()?.charAt(0) || user?.email?.trim()?.charAt(0) || "U").toUpperCase()}
+                {(
+                  user?.name?.trim()?.charAt(0) ||
+                  user?.email?.trim()?.charAt(0) ||
+                  "U"
+                ).toUpperCase()}
               </Text>
             </LinearGradient>
           </View>
@@ -316,9 +279,7 @@ export default function ProfileScreen() {
         {/* Key Academic Metrics */}
         <View style={styles.statGrid}>
           <View style={styles.statCard}>
-            <Text style={[styles.statNum, { color: COLORS.primary }]}>
-              {cgpaValue}
-            </Text>
+            <Text style={[styles.statNum, { color: COLORS.primary }]}>{cgpaValue}</Text>
             <Text style={styles.statLbl}>Cumulative GPA</Text>
           </View>
           <View style={styles.statCard}>
@@ -328,9 +289,7 @@ export default function ProfileScreen() {
             <Text style={styles.statLbl}>Avg Attendance</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={[styles.statNum, { color: "#2563EB" }]}>
-              {creditHours}
-            </Text>
+            <Text style={[styles.statNum, { color: "#2563EB" }]}>{creditHours}</Text>
             <Text style={styles.statLbl}>Credits Enrolled</Text>
           </View>
         </View>
@@ -391,8 +350,7 @@ export default function ProfileScreen() {
               label: "Study Intensity",
               value:
                 typeof studyIntensity === "string"
-                  ? studyIntensity.charAt(0).toUpperCase() +
-                    studyIntensity.slice(1)
+                  ? studyIntensity.charAt(0).toUpperCase() + studyIntensity.slice(1)
                   : "Balanced",
             },
           ]}

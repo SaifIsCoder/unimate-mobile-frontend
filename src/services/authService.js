@@ -10,15 +10,15 @@ import {
   getAccessToken,
   getRefreshToken,
 } from "./apiClient";
-import {
-  EMAIL_REGEX,
-  STRONG_PASSWORD_REGEX,
-  normalizeEmail,
-} from "../utils/validation";
+import { EMAIL_REGEX, STRONG_PASSWORD_REGEX, normalizeEmail } from "../utils/validation";
+import { clearAICache } from "./aiService";
 
 const LOGIN_ATTEMPT_KEY = "login_attempt_meta";
 
-const normalizeTenantCode = (tenantCode) => String(tenantCode || "").trim().toUpperCase();
+const normalizeTenantCode = (tenantCode) =>
+  String(tenantCode || "")
+    .trim()
+    .toUpperCase();
 
 const assertEmail = (email) => {
   if (!EMAIL_REGEX.test(email)) {
@@ -145,6 +145,7 @@ export const logoutUser = async () => {
       ...(refreshToken ? { body: JSON.stringify({ refreshToken }) } : {}),
     }).catch(() => {});
   } finally {
+    clearAICache();
     await clearTokens();
   }
 };

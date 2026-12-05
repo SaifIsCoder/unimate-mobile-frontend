@@ -27,7 +27,11 @@ export default function Header({ title, showBack = false, onBack }) {
   const [aiModalVisible, setAiModalVisible] = useState(false);
   const [selectedChip, setSelectedChip] = useState("general");
 
-  const userInitial = (user?.name?.trim()?.charAt(0) || user?.email?.trim()?.charAt(0) || "U").toUpperCase();
+  const userInitial = (
+    user?.name?.trim()?.charAt(0) ||
+    user?.email?.trim()?.charAt(0) ||
+    "U"
+  ).toUpperCase();
 
   const handleBack = () => (onBack ? onBack() : navigation.goBack());
 
@@ -77,11 +81,7 @@ export default function Header({ title, showBack = false, onBack }) {
             <Avatar label={userInitial} size={38} showDot={unreadCount > 0} />
           </TouchableOpacity>
         )}
-        <Text
-          style={styles.pageTitle}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
+        <Text style={styles.pageTitle} numberOfLines={1} ellipsizeMode="tail">
           {title}
         </Text>
       </View>
@@ -160,7 +160,11 @@ export default function Header({ title, showBack = false, onBack }) {
                     ) : (
                       <>
                         <View style={styles.aiBubbleHeader}>
-                          <MaterialIcons name={currentInsight.icon} size={18} color="#7c3aed" />
+                          <MaterialIcons
+                            name={currentInsight.icon}
+                            size={18}
+                            color="#7c3aed"
+                          />
                           <Text style={styles.aiBubbleTitle}>{currentInsight.title}</Text>
                         </View>
                         <Text style={styles.aiBubbleText}>{currentInsight.content}</Text>
@@ -179,10 +183,7 @@ export default function Header({ title, showBack = false, onBack }) {
                   contentContainerStyle={styles.chipsRow}
                 >
                   <TouchableOpacity
-                    style={[
-                      styles.chip,
-                      selectedChip === "general" && styles.chipActive,
-                    ]}
+                    style={[styles.chip, selectedChip === "general" && styles.chipActive]}
                     onPress={() => setSelectedChip("general")}
                     activeOpacity={0.8}
                   >
@@ -192,7 +193,12 @@ export default function Header({ title, showBack = false, onBack }) {
                         size={14}
                         color={selectedChip === "general" ? "#fff" : COLORS.textSecondary}
                       />
-                      <Text style={[styles.chipText, selectedChip === "general" && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedChip === "general" && styles.chipTextActive,
+                        ]}
+                      >
                         Overview
                       </Text>
                     </View>
@@ -210,19 +216,23 @@ export default function Header({ title, showBack = false, onBack }) {
                       <MaterialIcons
                         name="bar-chart"
                         size={14}
-                        color={selectedChip === "workload" ? "#fff" : COLORS.textSecondary}
+                        color={
+                          selectedChip === "workload" ? "#fff" : COLORS.textSecondary
+                        }
                       />
-                      <Text style={[styles.chipText, selectedChip === "workload" && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedChip === "workload" && styles.chipTextActive,
+                        ]}
+                      >
                         Workload
                       </Text>
                     </View>
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[
-                      styles.chip,
-                      selectedChip === "gpa" && styles.chipActive,
-                    ]}
+                    style={[styles.chip, selectedChip === "gpa" && styles.chipActive]}
                     onPress={() => setSelectedChip("gpa")}
                     activeOpacity={0.8}
                   >
@@ -232,7 +242,12 @@ export default function Header({ title, showBack = false, onBack }) {
                         size={14}
                         color={selectedChip === "gpa" ? "#fff" : COLORS.textSecondary}
                       />
-                      <Text style={[styles.chipText, selectedChip === "gpa" && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedChip === "gpa" && styles.chipTextActive,
+                        ]}
+                      >
                         GPA Forecast
                       </Text>
                     </View>
@@ -250,9 +265,16 @@ export default function Header({ title, showBack = false, onBack }) {
                       <MaterialIcons
                         name="timer"
                         size={14}
-                        color={selectedChip === "attendance" ? "#fff" : COLORS.textSecondary}
+                        color={
+                          selectedChip === "attendance" ? "#fff" : COLORS.textSecondary
+                        }
                       />
-                      <Text style={[styles.chipText, selectedChip === "attendance" && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedChip === "attendance" && styles.chipTextActive,
+                        ]}
+                      >
                         Attendance Alert
                       </Text>
                     </View>
@@ -263,7 +285,8 @@ export default function Header({ title, showBack = false, onBack }) {
                 <View style={[styles.modalFooter, styles.footerRow]}>
                   <MaterialIcons name="lightbulb" size={14} color={COLORS.textTertiary} />
                   <Text style={styles.footerText}>
-                    AI recommendations update automatically based on your real-time course grades and attendance.
+                    AI recommendations update automatically based on your real-time course
+                    grades and attendance.
                   </Text>
                 </View>
               </View>
@@ -274,4 +297,3 @@ export default function Header({ title, showBack = false, onBack }) {
     </View>
   );
 }
-

@@ -1,30 +1,30 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { MaterialIcons } from '@expo/vector-icons';
-import { COLORS } from '../theme';
-import { ROUTES } from './routes';
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { MaterialIcons } from "@expo/vector-icons";
+import { COLORS } from "../theme";
+import { ROUTES } from "./routes";
 
-import HomeScreen from '../screens/HomeScreen';
-import ScheduleScreen from '../screens/ScheduleScreen';
-import UpdatesScreen from '../screens/updates/UpdatesScreen';
-import TasksScreen from '../screens/TasksScreen';
-import GradesScreen from '../screens/grades/GradesScreen';
-import { useUser } from '../context/UserContext';
+import HomeScreen from "../screens/HomeScreen";
+import ScheduleScreen from "../screens/ScheduleScreen";
+import UpdatesScreen from "../screens/updates/UpdatesScreen";
+import TasksScreen from "../screens/TasksScreen";
+import GradesScreen from "../screens/grades/GradesScreen";
+import { useUser } from "../context/UserContext";
 
 const Tab = createBottomTabNavigator();
 
 // Route name → MaterialIcons glyph.
 const TAB_ICONS = {
-  [ROUTES.HOME]: 'home-filled',
-  [ROUTES.SCHEDULE]: 'calendar-month',
-  [ROUTES.TASKS]: 'task-alt',
-  [ROUTES.UPDATES]: 'campaign',
-  [ROUTES.GRADES]: 'query-stats',
+  [ROUTES.HOME]: "home-filled",
+  [ROUTES.SCHEDULE]: "calendar-month",
+  [ROUTES.TASKS]: "task-alt",
+  [ROUTES.UPDATES]: "campaign",
+  [ROUTES.GRADES]: "query-stats",
 };
 
 const screenOptions = ({ route }) => ({
   headerShown: false,
   tabBarActiveTintColor: COLORS.primary,
-  tabBarInactiveTintColor: 'gray',
+  tabBarInactiveTintColor: "gray",
   tabBarStyle: {
     backgroundColor: COLORS.card,
     borderTopWidth: 0,
@@ -38,7 +38,7 @@ const screenOptions = ({ route }) => ({
 
 export default function TabNavigator() {
   const { user } = useUser();
-  const isStudent = user?.role === 'student';
+  const isStudent = user?.role === "student";
 
   return (
     <Tab.Navigator screenOptions={screenOptions}>

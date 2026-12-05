@@ -16,10 +16,7 @@ import Svg, { Circle } from "react-native-svg";
 import Header from "../../components/layout/Header";
 import Background from "../../components/layout/Background";
 import { ROUTES } from "../../navigation/routes";
-import {
-  getMyGradesSummary,
-  getMyAllSemesters,
-} from "../../services/gradeService";
+import { getMyGradesSummary, getMyAllSemesters } from "../../services/gradeService";
 import { s, C } from "./AllSemesters.styles";
 
 // ── SVG PROGRESS RING ─────────────────────────────────────
@@ -123,22 +120,13 @@ const SemesterRow = ({ item, onPress }) => {
         </View>
 
         <View style={s.semGpaBlock}>
-          <Text
-            style={[
-              s.semGpa,
-              { color: isCurrent ? C.primary : C.onSurface },
-            ]}
-          >
+          <Text style={[s.semGpa, { color: isCurrent ? C.primary : C.onSurface }]}>
             {item.gpa}
           </Text>
           <Text style={s.semGpaLabel}>GPA</Text>
         </View>
 
-        <MaterialIcons
-          name="chevron-right"
-          size={20}
-          color={C.onSurfaceVariant}
-        />
+        <MaterialIcons name="chevron-right" size={20} color={C.onSurfaceVariant} />
       </Pressable>
     </Animated.View>
   );
@@ -160,8 +148,8 @@ const TrendCard = ({ history = [] }) => {
 
       <Text style={s.trendBody}>
         You have recorded grades across{" "}
-        <Text style={s.trendHighlight}>{history.length} semester(s)</Text>.
-        Keep consistent attendance and submissions to maintain your standing!
+        <Text style={s.trendHighlight}>{history.length} semester(s)</Text>. Keep
+        consistent attendance and submissions to maintain your standing!
       </Text>
     </View>
   );
@@ -220,8 +208,8 @@ export default function AllSemestersScreen({ navigation }) {
                 c.grade === "A" || c.grade === "A+"
                   ? "green"
                   : c.grade === "B"
-                  ? "blue"
-                  : "purple",
+                    ? "blue"
+                    : "purple",
               progress: Number(c.marks || 0),
               progressVariant: "green",
               midterm: c.midterm !== undefined ? `${c.midterm}` : "-",
@@ -287,8 +275,8 @@ export default function AllSemestersScreen({ navigation }) {
                   c.grade === "A" || c.grade === "A+"
                     ? "green"
                     : c.grade === "B"
-                    ? "blue"
-                    : "purple",
+                      ? "blue"
+                      : "purple",
                 progress: Number(c.marks || 0),
                 progressVariant: "green",
                 midterm: c.midterm !== undefined ? `${c.midterm}` : "-",
@@ -329,9 +317,7 @@ export default function AllSemestersScreen({ navigation }) {
     fetchData();
   };
 
-  const displayed = showAll
-    ? semesters
-    : semesters.slice(0, COLLAPSED_COUNT);
+  const displayed = showAll ? semesters : semesters.slice(0, COLLAPSED_COUNT);
 
   const cgpaNumber =
     summary?.cgpa !== undefined && summary?.cgpa !== null
@@ -352,10 +338,7 @@ export default function AllSemestersScreen({ navigation }) {
 
       <ScrollView
         style={s.scroll}
-        contentContainerStyle={[
-          s.scrollContent,
-          { paddingBottom: 40 + insets.bottom },
-        ]}
+        contentContainerStyle={[s.scrollContent, { paddingBottom: 40 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -386,9 +369,7 @@ export default function AllSemestersScreen({ navigation }) {
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>
-              {errorMsg}
-            </Text>
+            <Text style={{ color: "#dc2626", fontSize: 12, flex: 1 }}>{errorMsg}</Text>
             <TouchableOpacity onPress={onRefresh}>
               <Text
                 style={{
@@ -436,7 +417,10 @@ export default function AllSemestersScreen({ navigation }) {
                             {
                               width: `${Math.min(
                                 100,
-                                Math.max(0, (Number(cgpaNumber) / Number(goalTarget)) * 100)
+                                Math.max(
+                                  0,
+                                  (Number(cgpaNumber) / Number(goalTarget)) * 100
+                                )
                               )}%`,
                             },
                           ]}
@@ -448,7 +432,9 @@ export default function AllSemestersScreen({ navigation }) {
                 ) : (
                   <View style={s.goalBox}>
                     <Text style={s.goalLabel}>GOAL TARGET</Text>
-                    <Text style={[s.goalTarget, { opacity: 0.7 }]}>No goal configured</Text>
+                    <Text style={[s.goalTarget, { opacity: 0.7 }]}>
+                      No goal configured
+                    </Text>
                   </View>
                 )}
               </View>
@@ -492,11 +478,7 @@ export default function AllSemestersScreen({ navigation }) {
                 borderRadius: 12,
               }}
             >
-              <MaterialIcons
-                name="history-edu"
-                size={36}
-                color={C.onSurfaceVariant}
-              />
+              <MaterialIcons name="history-edu" size={36} color={C.onSurfaceVariant} />
               <Text
                 style={{
                   fontSize: 14,

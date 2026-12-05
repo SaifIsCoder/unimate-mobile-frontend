@@ -1,6 +1,6 @@
-import { Platform } from 'react-native';
-import API_ENDPOINTS from '../config/api';
-import { apiRequest, getAccessToken } from './apiClient';
+import { Platform } from "react-native";
+import API_ENDPOINTS from "../config/api";
+import { apiRequest, getAccessToken } from "./apiClient";
 
 const buildQuery = (params) => {
   if (!params) return "";
@@ -38,7 +38,7 @@ export const markAllNotificationsRead = () =>
 let Notifications = null;
 try {
   // eslint-disable-next-line global-require
-  Notifications = require('expo-notifications');
+  Notifications = require("expo-notifications");
   if (Notifications?.setNotificationHandler) {
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
@@ -51,7 +51,7 @@ try {
 } catch (error) {
   // Common when running in Expo Go where native topic subscription or remote notification modules are not bundled
   console.warn(
-    '[notificationService] expo-notifications native module unavailable in this environment (e.g. Expo Go). Push/local device notifications are disabled:',
+    "[notificationService] expo-notifications native module unavailable in this environment (e.g. Expo Go). Push/local device notifications are disabled:",
     error?.message
   );
 }
@@ -65,19 +65,19 @@ export const requestPermissions = async () => {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
-    if (existingStatus !== 'granted') {
+    if (existingStatus !== "granted") {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
 
-    if (finalStatus !== 'granted') {
-      console.info('Notification permissions not granted');
+    if (finalStatus !== "granted") {
+      console.info("Notification permissions not granted");
       return false;
     }
 
     return true;
   } catch (error) {
-    console.error('Error requesting notification permissions:', error);
+    console.error("Error requesting notification permissions:", error);
     return false;
   }
 };
@@ -90,17 +90,17 @@ export const scheduleNotification = async (title, body, data = {}) => {
   try {
     const hasPermission = await requestPermissions();
     if (!hasPermission) {
-      console.info('Notification permissions not granted');
+      console.info("Notification permissions not granted");
       return null;
     }
 
     // For Android, we need to create a channel
-    if (Platform.OS === 'android' && Notifications.setNotificationChannelAsync) {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'default',
+    if (Platform.OS === "android" && Notifications.setNotificationChannelAsync) {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "default",
         importance: Notifications.AndroidImportance?.MAX || 4,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#FF231F7C',
+        lightColor: "#FF231F7C",
       });
     }
 
@@ -116,7 +116,7 @@ export const scheduleNotification = async (title, body, data = {}) => {
 
     return notificationId;
   } catch (error) {
-    console.error('Error scheduling notification:', error);
+    console.error("Error scheduling notification:", error);
     return null;
   }
 };
@@ -129,16 +129,16 @@ export const scheduleDelayedNotification = async (title, body, seconds, data = {
   try {
     const hasPermission = await requestPermissions();
     if (!hasPermission) {
-      console.info('Notification permissions not granted');
+      console.info("Notification permissions not granted");
       return null;
     }
 
-    if (Platform.OS === 'android' && Notifications.setNotificationChannelAsync) {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'default',
+    if (Platform.OS === "android" && Notifications.setNotificationChannelAsync) {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "default",
         importance: Notifications.AndroidImportance?.MAX || 4,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#FF231F7C',
+        lightColor: "#FF231F7C",
       });
     }
 
@@ -156,7 +156,7 @@ export const scheduleDelayedNotification = async (title, body, seconds, data = {
 
     return notificationId;
   } catch (error) {
-    console.error('Error scheduling delayed notification:', error);
+    console.error("Error scheduling delayed notification:", error);
     return null;
   }
 };
@@ -169,7 +169,7 @@ export const cancelNotification = async (notificationId) => {
   try {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
   } catch (error) {
-    console.error('Error canceling notification:', error);
+    console.error("Error canceling notification:", error);
   }
 };
 
@@ -181,7 +181,7 @@ export const cancelAllNotifications = async () => {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
   } catch (error) {
-    console.error('Error canceling all notifications:', error);
+    console.error("Error canceling all notifications:", error);
   }
 };
 
@@ -193,7 +193,7 @@ export const getAllScheduledNotifications = async () => {
   try {
     return await Notifications.getAllScheduledNotificationsAsync();
   } catch (error) {
-    console.error('Error getting scheduled notifications:', error);
+    console.error("Error getting scheduled notifications:", error);
     return [];
   }
 };

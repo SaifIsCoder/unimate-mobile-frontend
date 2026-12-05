@@ -5,7 +5,8 @@ import { apiRequest } from "./apiClient";
  * Fetch current student profile details from GET /api/v1/students/me
  */
 export const getMyStudentProfile = async () => {
-  const endpoint = API_ENDPOINTS.STUDENTS?.ME || `${API_ENDPOINTS.BASE_URL}/api/v1/students/me`;
+  const endpoint =
+    API_ENDPOINTS.STUDENTS?.ME || `${API_ENDPOINTS.BASE_URL}/api/v1/students/me`;
   const res = await apiRequest(endpoint);
   return res?.data || null;
 };

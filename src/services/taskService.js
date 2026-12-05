@@ -29,14 +29,15 @@ export const listMyAssignments = async (params = { page: 1, limit: 20 }) => {
 };
 
 export const listMySubmissions = async (params = { page: 1, limit: 20 }) => {
-  const res = await apiRequest(API_ENDPOINTS.ASSIGNMENTS.MY_SUBMISSIONS + buildQuery(params));
+  const res = await apiRequest(
+    API_ENDPOINTS.ASSIGNMENTS.MY_SUBMISSIONS + buildQuery(params)
+  );
   if (Array.isArray(res?.data)) return res.data;
   if (Array.isArray(res?.data?.data)) return res.data.data;
   return [];
 };
 
-export const getAssignmentById = (id) =>
-  apiRequest(API_ENDPOINTS.ASSIGNMENTS.BY_ID(id));
+export const getAssignmentById = (id) => apiRequest(API_ENDPOINTS.ASSIGNMENTS.BY_ID(id));
 
 export const submitAssignment = (id, payload) =>
   apiRequest(API_ENDPOINTS.ASSIGNMENTS.SUBMIT(id), {

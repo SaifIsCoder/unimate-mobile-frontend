@@ -142,10 +142,7 @@ export default function SemesterDetailScreen({ route }) {
     );
   }
 
-  const totalCredits = semester.courses.reduce(
-    (sum, c) => sum + c.creditHours,
-    0
-  );
+  const totalCredits = semester.courses.reduce((sum, c) => sum + c.creditHours, 0);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -165,9 +162,7 @@ export default function SemesterDetailScreen({ route }) {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Subjects</Text>
-          <Text style={styles.sectionCount}>
-            {semester.courses.length} COURSES
-          </Text>
+          <Text style={styles.sectionCount}>{semester.courses.length} COURSES</Text>
         </View>
 
         {semester.courses.map((course) => (

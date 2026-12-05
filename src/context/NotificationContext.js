@@ -2,20 +2,20 @@
 // Centralized notification state. Every module calls createNotification() here.
 // UI reads from context — never depends on FCM to function.
 
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import {
   safeType,
   safePriority,
   safeScope,
   safeEntityType,
   PRIORITY_ORDER,
-} from '../constants/notificationConstants';
+} from "../constants/notificationConstants";
 import {
   getMyNotifications,
   markNotificationRead,
   markAllNotificationsRead,
-} from '../services/notificationService';
-import { useUser } from './UserContext';
+} from "../services/notificationService";
+import { useUser } from "./UserContext";
 
 const NotificationContext = createContext();
 
@@ -27,13 +27,13 @@ const generateId = () =>
 // Validates and normalises all fields. Unknown values get safe fallbacks.
 const buildNotification = (payload) => ({
   id: generateId(),
-  title: payload.title || 'Notification',
-  body: payload.body || '',
+  title: payload.title || "Notification",
+  body: payload.body || "",
   type: safeType(payload.type),
   scope: safeScope(payload.scope),
   priority: safePriority(payload.priority),
   entityType: safeEntityType(payload.entityType),
-  entityId: payload.entityId || '',
+  entityId: payload.entityId || "",
   isRead: false,
   isNew: true,
   createdAt: new Date().toISOString(),
@@ -49,11 +49,11 @@ export function NotificationProvider({ children }) {
     const mapped = (data || []).map((n) => ({
       id: String(n.id),
       title: n.title,
-      body: n.content || n.message || '',
-      type: n.type || 'info',
-      priority: n.priority ? n.priority.toUpperCase() : 'MEDIUM',
-      entityType: n.entity_type || 'system',
-      entityId: String(n.entity_id || ''),
+      body: n.content || n.message || "",
+      type: n.type || "info",
+      priority: n.priority ? n.priority.toUpperCase() : "MEDIUM",
+      entityType: n.entity_type || "system",
+      entityId: String(n.entity_id || ""),
       isRead: Boolean(n.is_read),
       isNew: !Boolean(n.is_read),
       createdAt: n.created_at || new Date().toISOString(),
@@ -66,7 +66,7 @@ export function NotificationProvider({ children }) {
       const res = await getMyNotifications();
       syncNotifications(res);
     } catch (err) {
-      console.error('Failed to fetch notifications:', err);
+      console.error("Failed to fetch notifications:", err);
     }
   }, [syncNotifications]);
 
@@ -82,7 +82,7 @@ export function NotificationProvider({ children }) {
       })
       .catch((err) => {
         if (!isCancelled) {
-          console.error('Failed to fetch notifications:', err);
+          console.error("Failed to fetch notifications:", err);
         }
       });
 
@@ -137,7 +137,7 @@ export function NotificationProvider({ children }) {
     try {
       await markNotificationRead(id);
     } catch (err) {
-      console.error('Failed to mark notification as read:', err);
+      console.error("Failed to mark notification as read:", err);
     }
   }, []);
 
@@ -147,7 +147,7 @@ export function NotificationProvider({ children }) {
     try {
       await markAllNotificationsRead();
     } catch (err) {
-      console.error('Failed to mark all notifications as read:', err);
+      console.error("Failed to mark all notifications as read:", err);
     }
   }, []);
 
@@ -169,10 +169,7 @@ export function NotificationProvider({ children }) {
   const hasUnreadForEntity = useCallback(
     (entityType, entityId) =>
       activeNotifications.some(
-        (n) =>
-          n.entityType === entityType &&
-          n.entityId === entityId &&
-          !n.isRead
+        (n) => n.entityType === entityType && n.entityId === entityId && !n.isRead
       ),
     [activeNotifications]
   );
@@ -217,9 +214,7 @@ export function NotificationProvider({ children }) {
   );
 
   return (
-    <NotificationContext.Provider value={value}>
-      {children}
-    </NotificationContext.Provider>
+    <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>
   );
 }
 
@@ -227,7 +222,7 @@ export function NotificationProvider({ children }) {
 export function useNotifications() {
   const ctx = useContext(NotificationContext);
   if (!ctx) {
-    throw new Error('useNotifications must be used within a NotificationProvider');
+    throw new Error("useNotifications must be used within a NotificationProvider");
   }
   return ctx;
 }

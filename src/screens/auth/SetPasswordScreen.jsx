@@ -154,9 +154,7 @@ const SubmitButton = ({ onPress, loading }) => {
         }).start()
       }
     >
-      <Animated.View
-        style={[s.submitBtn, { transform: [{ scale: scaleAnim }] }]}
-      >
+      <Animated.View style={[s.submitBtn, { transform: [{ scale: scaleAnim }] }]}>
         {loading ? (
           <Text style={s.submitText}>Securing...</Text>
         ) : (
@@ -227,10 +225,7 @@ export default function SetPasswordScreen() {
       >
         <ScrollView
           style={s.scroll}
-          contentContainerStyle={[
-            s.scrollContent,
-            { paddingBottom: 40 + insets.bottom },
-          ]}
+          contentContainerStyle={[s.scrollContent, { paddingBottom: 40 + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -242,17 +237,14 @@ export default function SetPasswordScreen() {
             </View>
             <Text style={s.brandTitle}>Secure Your Account</Text>
             <Text style={s.brandSubtitle}>
-              Since this is your first login, please set a new password to
-              continue.
+              Since this is your first login, please set a new password to continue.
             </Text>
           </View>
 
           {/* ── Form Card ── */}
           {/* Mirrors: <div class="w-full glass-card border ... rounded-[18px] p-6"> */}
           <View style={s.card}>
-            {errorMsg ? (
-              <Text style={s.errorText}>{errorMsg}</Text>
-            ) : null}
+            {errorMsg ? <Text style={s.errorText}>{errorMsg}</Text> : null}
 
             <PasswordInput
               label="New Password"

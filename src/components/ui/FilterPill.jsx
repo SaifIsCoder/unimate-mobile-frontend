@@ -1,9 +1,9 @@
 // ─── FILTER PILL ──────────────────────────────────────────────────────────────
 // Single selectable chip. Compose several via <FilterRow />.
 
-import React from 'react';
-import { Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS, RADIUS, FONT } from '../../theme';
+import React from "react";
+import { Text, TouchableOpacity, StyleSheet } from "react-native";
+import { COLORS, RADIUS, FONT } from "../../theme";
 
 export const FilterPill = ({ label, active, onPress }) => (
   <TouchableOpacity
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   filterPillTextActive: {
-    color: '#fff',
+    color: "#fff",
   },
 });
 

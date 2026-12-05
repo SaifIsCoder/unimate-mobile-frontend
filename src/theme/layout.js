@@ -1,7 +1,7 @@
 // ─── LAYOUT ───────────────────────────────────────────────────────────────────
 // Border radii, icon sizing, and screen dimension helpers.
 
-import { Dimensions } from 'react-native';
+import { Dimensions } from "react-native";
 
 // Corner radii (values match the previous theme.js RADIUS — unchanged).
 export const RADIUS = {
@@ -20,7 +20,7 @@ export const ICON_SIZE = {
   xl: 48,
 };
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 
 // Screen dimensions — prefer these over scattered `Dimensions.get('window')` calls.
 export const SCREEN = {

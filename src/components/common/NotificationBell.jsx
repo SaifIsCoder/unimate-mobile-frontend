@@ -2,12 +2,12 @@
 // Reusable bell icon with unread count badge.
 // Reads state from NotificationContext — replaces duplicated bell code in screens.
 
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import { COLORS, FONT } from '../../theme';
-import { useNotifications } from '../../context/NotificationContext';
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { COLORS, FONT } from "../../theme";
+import { useNotifications } from "../../context/NotificationContext";
 
 export default function NotificationBell() {
   const navigation = useNavigation();
@@ -16,7 +16,7 @@ export default function NotificationBell() {
   return (
     <TouchableOpacity
       style={styles.bellBtn}
-      onPress={() => navigation.navigate('Notifications')}
+      onPress={() => navigation.navigate("Notifications")}
       activeOpacity={0.7}
     >
       <MaterialIcons name="notifications-none" size={18} color={COLORS.textSecondary} />
@@ -24,9 +24,7 @@ export default function NotificationBell() {
       {/* Unread count badge */}
       {unreadCount > 0 && (
         <View style={styles.countBadge}>
-          <Text style={styles.countText}>
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </Text>
+          <Text style={styles.countText}>{unreadCount > 9 ? "9+" : unreadCount}</Text>
         </View>
       )}
 
@@ -44,21 +42,21 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
   },
 
   countBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: -5,
     right: -5,
     minWidth: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#FF4757',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#FF4757",
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: 3,
     borderWidth: 1.5,
     borderColor: COLORS.bg,
@@ -67,17 +65,17 @@ const styles = StyleSheet.create({
   countText: {
     fontSize: 8,
     fontWeight: FONT.bold,
-    color: '#fff',
+    color: "#fff",
   },
 
   dot: {
-    position: 'absolute',
+    position: "absolute",
     top: -2,
     right: -2,
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FF4757',
+    backgroundColor: "#FF4757",
     borderWidth: 1.5,
     borderColor: COLORS.bg,
   },

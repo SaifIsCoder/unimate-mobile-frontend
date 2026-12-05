@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 
 let reactotron = null;
 
-if (__DEV__) {
+if (__DEV__ && Platform.OS !== "web") {
   // eslint-disable-next-line global-require
   const Reactotron = require("reactotron-react-native").default;
 

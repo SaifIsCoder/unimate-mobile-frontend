@@ -1,9 +1,9 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useUser } from '../context/UserContext';
-import { ROUTES } from './routes';
-import MainStackNavigator from './MainStackNavigator';
-import Login from '../screens/auth/Login';
-import SetPasswordScreen from '../screens/auth/SetPasswordScreen';
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useUser } from "../context/UserContext";
+import { ROUTES } from "./routes";
+import MainStackNavigator from "./MainStackNavigator";
+import Login from "../screens/auth/Login";
+import SetPasswordScreen from "../screens/auth/SetPasswordScreen";
 
 const Stack = createNativeStackNavigator();
 

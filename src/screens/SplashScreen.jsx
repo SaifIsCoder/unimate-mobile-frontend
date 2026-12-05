@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -7,11 +7,11 @@ import {
   Dimensions,
   StatusBar,
   Image,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { styles } from './SplashScreen.styles';
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { styles } from "./SplashScreen.styles";
 
-const { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
 
 // ─── Main Splash Screen ───────────────────────────────────────────────────────
 export default function SplashScreen({ onFinish }) {
@@ -21,53 +21,72 @@ export default function SplashScreen({ onFinish }) {
   }, [onFinish]);
 
   // Animation values
-  const [fadeFromBlack]  = useState(() => new Animated.Value(0));
-  const [logoScale]      = useState(() => new Animated.Value(0.72));
-  const [logoOpacity]    = useState(() => new Animated.Value(0));
-  const [glowOpacity]    = useState(() => new Animated.Value(0));
-  const [titleOpacity]   = useState(() => new Animated.Value(0));
-  const [titleY]         = useState(() => new Animated.Value(18));
+  const [fadeFromBlack] = useState(() => new Animated.Value(0));
+  const [logoScale] = useState(() => new Animated.Value(0.72));
+  const [logoOpacity] = useState(() => new Animated.Value(0));
+  const [glowOpacity] = useState(() => new Animated.Value(0));
+  const [titleOpacity] = useState(() => new Animated.Value(0));
+  const [titleY] = useState(() => new Animated.Value(18));
   const [taglineOpacity] = useState(() => new Animated.Value(0));
-  const [taglineY]       = useState(() => new Animated.Value(12));
-  const [breatheAnim]    = useState(() => new Animated.Value(1));
-  const [exitOpacity]    = useState(() => new Animated.Value(1));
+  const [taglineY] = useState(() => new Animated.Value(12));
+  const [breatheAnim] = useState(() => new Animated.Value(1));
+  const [exitOpacity] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     const breathing = Animated.loop(
       Animated.sequence([
-        Animated.timing(breatheAnim, { toValue: 1.045, duration: 2200, useNativeDriver: true }),
-        Animated.timing(breatheAnim, { toValue: 1.0,   duration: 2200, useNativeDriver: true }),
+        Animated.timing(breatheAnim, {
+          toValue: 1.045,
+          duration: 2200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(breatheAnim, {
+          toValue: 1.0,
+          duration: 2200,
+          useNativeDriver: true,
+        }),
       ])
     );
 
     Animated.sequence([
       // 1. Fade in from black
       Animated.timing(fadeFromBlack, {
-        toValue: 1, duration: 700, useNativeDriver: true,
+        toValue: 1,
+        duration: 700,
+        useNativeDriver: true,
       }),
 
       // 2. Logo scales + fades in
       Animated.parallel([
         Animated.timing(logoOpacity, {
-          toValue: 1, duration: 700, useNativeDriver: true,
+          toValue: 1,
+          duration: 700,
+          useNativeDriver: true,
         }),
         Animated.spring(logoScale, {
-          toValue: 1, tension: 55, friction: 9, useNativeDriver: true,
+          toValue: 1,
+          tension: 55,
+          friction: 9,
+          useNativeDriver: true,
         }),
         Animated.timing(glowOpacity, {
-          toValue: 1, duration: 900, useNativeDriver: true,
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true,
         }),
       ]),
-
-
 
       // 4. Title fades up
       Animated.parallel([
         Animated.timing(titleOpacity, {
-          toValue: 1, duration: 600, useNativeDriver: true,
+          toValue: 1,
+          duration: 600,
+          useNativeDriver: true,
         }),
         Animated.timing(titleY, {
-          toValue: 0, duration: 600, useNativeDriver: true,
+          toValue: 0,
+          duration: 600,
+          useNativeDriver: true,
         }),
       ]),
 
@@ -76,10 +95,14 @@ export default function SplashScreen({ onFinish }) {
       // 5. Tagline fades up
       Animated.parallel([
         Animated.timing(taglineOpacity, {
-          toValue: 1, duration: 500, useNativeDriver: true,
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
         }),
         Animated.timing(taglineY, {
-          toValue: 0, duration: 500, useNativeDriver: true,
+          toValue: 0,
+          duration: 500,
+          useNativeDriver: true,
         }),
       ]),
 
@@ -88,7 +111,9 @@ export default function SplashScreen({ onFinish }) {
 
       // 7. Exit fade
       Animated.timing(exitOpacity, {
-        toValue: 0, duration: 600, useNativeDriver: true,
+        toValue: 0,
+        duration: 600,
+        useNativeDriver: true,
       }),
     ]).start(() => {
       breathing.stop();
@@ -119,9 +144,11 @@ export default function SplashScreen({ onFinish }) {
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
       {/* Base dark fade-in layer */}
-      <Animated.View style={[StyleSheet.absoluteFill, styles.blackBase, { opacity: fadeFromBlack }]}>
+      <Animated.View
+        style={[StyleSheet.absoluteFill, styles.blackBase, { opacity: fadeFromBlack }]}
+      >
         <LinearGradient
-          colors={['#0D0620', '#1A0A3C', '#2D1260', '#3B1F8C', '#4C2BAD']}
+          colors={["#0D0620", "#1A0A3C", "#2D1260", "#3B1F8C", "#4C2BAD"]}
           locations={[0, 0.25, 0.5, 0.75, 1]}
           start={{ x: 0.2, y: 0 }}
           end={{ x: 0.8, y: 1 }}
@@ -155,7 +182,6 @@ export default function SplashScreen({ onFinish }) {
 
       {/* ── Center content ── */}
       <View style={styles.centerContent}>
-
         {/* Glow halo behind logo */}
         <Animated.View style={[styles.glowHalo, { opacity: glowOpacity }]} />
 
@@ -165,15 +191,12 @@ export default function SplashScreen({ onFinish }) {
             styles.logoWrapper,
             {
               opacity: logoOpacity,
-              transform: [
-                { scale: Animated.multiply(logoScale, breatheAnim) },
-              ],
+              transform: [{ scale: Animated.multiply(logoScale, breatheAnim) }],
             },
           ]}
         >
-
           <Image
-            source={require('../../assets/images/splash-screen-icon.png')}
+            source={require("../../assets/images/splash-screen-icon.png")}
             style={styles.logoImage}
             resizeMode="contain"
           />
