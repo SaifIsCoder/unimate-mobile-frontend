@@ -33,6 +33,45 @@ export const markNotificationRead = (id) =>
 export const markAllNotificationsRead = () =>
   apiRequest(API_ENDPOINTS.NOTIFICATIONS.READ_ALL, { method: "PATCH" });
 
+export const registerPushToken = async () => {
+  if (Platform.OS === "web" || !Notifications?.getDevicePushTokenAsync) {
+    return null;
+  }
+
+  try {
+    const token = await getAccessToken();
+    if (!token) return null;
+
+    const hasPermission = await requestPermissions();
+    if (!hasPermission) return null;
+
+    if (Platform.OS === "android" && Notifications.setNotificationChannelAsync) {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "default",
+        importance: Notifications.AndroidImportance?.MAX || 4,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: "#FF231F7C",
+      });
+    }
+
+    const deviceToken = await Notifications.getDevicePushTokenAsync();
+    const pushToken = deviceToken?.data;
+    if (!pushToken || typeof pushToken !== "string") return null;
+
+    await apiRequest(API_ENDPOINTS.NOTIFICATIONS.TOKEN, {
+      method: "POST",
+      body: JSON.stringify({ token: pushToken }),
+    });
+    return pushToken;
+  } catch (error) {
+    console.warn(
+      "[notificationService] Failed to register FCM push token:",
+      error?.message
+    );
+    return null;
+  }
+};
+
 // Gracefully handle expo-notifications in Expo Go or runtimes where native modules
 // (like ExpoTopicSubscriptionModule) are not available
 let Notifications = null;

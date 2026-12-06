@@ -14,6 +14,7 @@ import {
   getMyNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  registerPushToken,
 } from "../services/notificationService";
 import { useUser } from "./UserContext";
 
@@ -43,41 +44,53 @@ const buildNotification = (payload) => ({
 export function NotificationProvider({ children }) {
   const { user } = useUser();
   const userId = user?.id;
-  const [notifications, setNotifications] = useState([]);
+  const [notifState, setNotifState] = useState({ ownerId: null, items: [] });
 
-  const syncNotifications = useCallback((data) => {
-    const mapped = (data || []).map((n) => ({
-      id: String(n.id),
-      title: n.title,
-      body: n.content || n.message || "",
-      type: n.type || "info",
-      priority: n.priority ? n.priority.toUpperCase() : "MEDIUM",
-      entityType: n.entity_type || "system",
-      entityId: String(n.entity_id || ""),
-      isRead: Boolean(n.is_read),
-      isNew: !Boolean(n.is_read),
-      createdAt: n.created_at || new Date().toISOString(),
-    }));
-    setNotifications(mapped);
-  }, []);
+  const syncNotifications = useCallback(
+    (data, owner = userId) => {
+      const mapped = (data || []).map((n) => ({
+        id: String(n.id),
+        title: n.title,
+        body: n.content || n.message || "",
+        type: n.type || "info",
+        priority: n.priority ? n.priority.toUpperCase() : "MEDIUM",
+        entityType: n.entity_type || "system",
+        entityId: String(n.entity_id || ""),
+        isRead: Boolean(n.is_read),
+        isNew: !Boolean(n.is_read),
+        createdAt: n.created_at || new Date().toISOString(),
+      }));
+      setNotifState({ ownerId: owner || null, items: mapped });
+    },
+    [userId]
+  );
 
   const fetchNotifications = useCallback(async () => {
+    if (!userId) {
+      setNotifState({ ownerId: null, items: [] });
+      return [];
+    }
     try {
       const res = await getMyNotifications();
-      syncNotifications(res);
+      syncNotifications(res, userId);
+      return res;
     } catch (err) {
       console.error("Failed to fetch notifications:", err);
+      return [];
     }
-  }, [syncNotifications]);
+  }, [userId, syncNotifications]);
 
   React.useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      return;
+    }
 
     let isCancelled = false;
+
     getMyNotifications()
       .then((res) => {
         if (!isCancelled) {
-          syncNotifications(res);
+          syncNotifications(res, userId);
         }
       })
       .catch((err) => {
@@ -86,14 +99,16 @@ export function NotificationProvider({ children }) {
         }
       });
 
+    registerPushToken();
+
     return () => {
       isCancelled = true;
     };
   }, [userId, syncNotifications]);
 
   const activeNotifications = useMemo(
-    () => (userId ? notifications : []),
-    [userId, notifications]
+    () => (userId && notifState.ownerId === userId ? notifState.items : []),
+    [userId, notifState]
   );
 
   // ── Computed values ────────────────────────────────────────────────────────
@@ -109,51 +124,73 @@ export function NotificationProvider({ children }) {
 
   // ── Create Notification ────────────────────────────────────────────────────
   // This is the SINGLE entry point. All modules call this.
-  const createNotification = useCallback((payload) => {
-    const notification = buildNotification(payload);
+  const createNotification = useCallback(
+    (payload) => {
+      const notification = buildNotification(payload);
 
-    setNotifications((prev) => [notification, ...prev]);
+      setNotifState((prev) => ({
+        ownerId: userId || prev.ownerId,
+        items: [notification, ...(prev.ownerId === userId ? prev.items : [])],
+      }));
 
-    // FCM HOOK — uncomment when backend is ready
-    // sendPushNotification({
-    //   token: userFCMToken,
-    //   title: notification.title,
-    //   body: notification.body,
-    //   data: {
-    //     entityType: notification.entityType,
-    //     entityId: notification.entityId,
-    //     priority: notification.priority,
-    //   },
-    // });
+      // FCM HOOK — uncomment when backend is ready
+      // sendPushNotification({
+      //   token: userFCMToken,
+      //   title: notification.title,
+      //   body: notification.body,
+      //   data: {
+      //     entityType: notification.entityType,
+      //     entityId: notification.entityId,
+      //     priority: notification.priority,
+      //   },
+      // });
 
-    return notification;
-  }, []);
+      return notification;
+    },
+    [userId]
+  );
 
   // ── Mark single notification as read ───────────────────────────────────────
-  const markAsRead = useCallback(async (id) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-    );
-    try {
-      await markNotificationRead(id);
-    } catch (err) {
-      console.error("Failed to mark notification as read:", err);
-    }
-  }, []);
+  const markAsRead = useCallback(
+    async (id) => {
+      if (!userId) return;
+      setNotifState((prev) => ({
+        ...prev,
+        items: prev.items.map((n) =>
+          n.id === id ? { ...n, isRead: true, isNew: false } : n
+        ),
+      }));
+      try {
+        await markNotificationRead(id);
+      } catch (err) {
+        console.error("Failed to mark notification as read:", err);
+        await fetchNotifications();
+      }
+    },
+    [userId, fetchNotifications]
+  );
 
   // ── Mark all as read ───────────────────────────────────────────────────────
   const markAllRead = useCallback(async () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    if (!userId) return;
+    setNotifState((prev) => ({
+      ...prev,
+      items: prev.items.map((n) => ({ ...n, isRead: true, isNew: false })),
+    }));
     try {
       await markAllNotificationsRead();
     } catch (err) {
       console.error("Failed to mark all notifications as read:", err);
+      await fetchNotifications();
     }
-  }, []);
+  }, [userId, fetchNotifications]);
 
   // ── Mark all as seen (clear isNew — called when Notifications screen opens)
   const markAllSeen = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isNew: false })));
+    setNotifState((prev) => ({
+      ...prev,
+      items: prev.items.map((n) => ({ ...n, isNew: false })),
+    }));
   }, []);
 
   // ── Query: notifications for a specific entity ────────────────────────────
